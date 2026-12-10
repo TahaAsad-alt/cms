@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Plain HTML + CMS example</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; color: #1d1b26; }
+    header, section, footer { padding: 48px 8vw; }
+    header { background: #2d1b42; color: #fff; }
+    h1 { font-size: 56px; margin: 0 0 16px; }
+    .cta { display: inline-block; background: #e05a4e; color: #fff; padding: 12px 22px; border-radius: 99px; text-decoration: none; font-weight: 600; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; overflow: hidden; }
+    .card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: #eee; }
+    .card h3, .card p { margin: 12px 16px; }
+    footer { background: #f4f1ea; }
+  </style>
+</head>
+<body>
+  <!-- Any element with data-cms-key becomes editable. No framework required. -->
+  <header>
+    <h1 data-cms-key="home.hero.title" data-cms-type="text">Hello from plain HTML</h1>
+    <div data-cms-key="home.hero.body" data-cms-type="richText"><p>This page has <b>no framework</b>. One script tag makes every element editable.</p></div>
+    <p><a class="cta" href="/about" data-cms-key="home.hero.cta" data-cms-type="link">Learn more</a></p>
+  </header>
+  <section>
+    <h2 data-cms-key="home.features.title" data-cms-type="text">Features</h2>
+    <div class="cards" data-cms-list="home.features.cards">
+      <article class="card" data-cms-item="a">
+        <img data-cms-key="home.features.cards.a.image" data-cms-type="image" src="https://picsum.photos/seed/a/600/450" alt="" />
+        <h3 data-cms-key="home.features.cards.a.title" data-cms-type="text">Fast</h3>
+        <p data-cms-key="home.features.cards.a.text" data-cms-type="text">Content is delivered from a cached JSON API.</p>
+      </article>
+      <article class="card" data-cms-item="b">
+        <img data-cms-key="home.features.cards.b.image" data-cms-type="image" src="https://picsum.photos/seed/b/600/450" alt="" />
+        <h3 data-cms-key="home.features.cards.b.title" data-cms-type="text">Visual</h3>
+        <p data-cms-key="home.features.cards.b.text" data-cms-type="text">Editors click and type directly on the page.</p>
+      </article>
+    </div>
+  </section>
+  <footer>
+    <p data-cms-key="global.footer.copyright" data-cms-type="text">© 2026 Example Inc.</p>
+  </footer>
+  <script src="http://localhost:3000/sdk/cms.js" data-cms-url="http://localhost:3000" data-site="html-demo" defer></script>
+</body>
+</html>
