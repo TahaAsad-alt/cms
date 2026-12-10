@@ -1,0 +1,224 @@
+.section {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.panes {
+  display: flex;
+  height: 900px;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- pane (desktop) */
+.pane {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--pane-bg);
+  transition: flex-grow 500ms var(--ease);
+  cursor: pointer;
+}
+.pane[data-state='open'] { flex-grow: 880; cursor: default; }
+.pane[data-state='narrow'] { flex-grow: 280; }
+.pane[data-state='closed'] { flex-grow: 480; }
+
+.bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* generated grain over the pane's gradient glow */
+  background: var(--grain-light) 0 0 / var(--grain-size), var(--pane-glow);
+}
+.bgOverlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.2); }
+
+/* halo + duotone cut-out */
+.visual {
+  position: absolute;
+  aspect-ratio: 1;
+  top: 350px;
+  left: 4.17%;
+  width: 91.67%;
+  pointer-events: none;
+  transition: left 500ms var(--ease), top 500ms var(--ease), width 500ms var(--ease);
+}
+.pane[data-state='narrow'] .visual { top: 460px; left: -3.57%; width: 107.1%; }
+.pane[data-state='open'] .visual { top: 350px; left: 53.18%; width: 45.45%; }
+.halo {
+  position: absolute;
+  width: 86%;
+  height: 86%;
+  left: 7%;
+  top: 10%;
+}
+.cutout {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: luminosity;
+  transform: scale(1);
+  transition: transform 500ms var(--ease);
+}
+.pane[data-state='open'] .cutout { animation: cutIn 500ms var(--ease); }
+@keyframes cutIn { from { transform: scale(0.95); } to { transform: scale(1); } }
+
+/* heading */
+.head {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  transition: top 500ms var(--ease), left 500ms var(--ease);
+}
+.pane[data-state='open'] .head { top: 64px; left: 64px; }
+
+.num {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 252, 245, 0.75);
+}
+.pane[data-state='open'] .num,
+.pane[data-state='narrow'] .num { letter-spacing: 0.06em; }
+
+.title {
+  margin: 18px 0 0 -3px;
+  font-weight: 800;
+  font-size: clamp(48px, 5vw, 72px);
+  line-height: 0.944;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: font-size 500ms var(--ease);
+}
+.pane[data-state='open'] .title { margin-left: -6px; font-size: clamp(64px, 7.22vw, 104px); line-height: 0.92; letter-spacing: -0.04em; }
+.pane[data-state='narrow'] .title { font-size: clamp(32px, 3.2vw, 46px); line-height: 0.92; letter-spacing: -0.04em; }
+.titleLine { display: block; }
+
+.subtitle {
+  margin-top: 9px;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.3;
+  color: rgba(255, 252, 245, 0.85);
+}
+
+/* copy (fades + slides up after the pane opens) */
+.copy {
+  position: absolute;
+  top: 328px;
+  left: 64px;
+  width: min(400px, 46%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px);
+  transition: opacity 200ms ease, transform 200ms ease, visibility 0s linear 200ms;
+}
+.pane[data-state='open'] .copy {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 400ms ease 300ms, transform 400ms var(--ease) 300ms, visibility 0s;
+}
+.body { display: flex; flex-direction: column; gap: 14px; }
+.body p { font-size: 17px; line-height: 26px; font-weight: 400; color: rgba(255, 252, 245, 0.9); }
+.body p strong { font-size: 19px; font-weight: 700; color: var(--cream); }
+.cta { margin-top: 0; }
+
+/* toggle (+) */
+.toggle {
+  position: absolute;
+  left: 40px;
+  bottom: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  cursor: pointer;
+  transition: opacity 300ms ease;
+}
+.toggleIcon { width: 52px; height: 52px; transition: transform 200ms ease; }
+.toggle:hover .toggleIcon { transform: rotate(90deg); }
+.toggle:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; border-radius: 999px; }
+.toggleLabel { display: none; }
+.pane[data-state='open'] .toggle { opacity: 0; pointer-events: none; }
+
+/* ---------------------------------------------------------------- stacked accordion (tablet + mobile) */
+@media (max-width: 1023px) {
+  .panes { flex-direction: column; height: auto; }
+  .pane,
+  .pane[data-state] {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    padding: 34px var(--page-pad) 31px;
+    cursor: default;
+  }
+  .pane[data-state='open'] { padding-top: 60px; padding-bottom: 48px; }
+  .head { order: 1; }
+  .copy { order: 2; }
+  .visual { order: 3; }
+  .toggle { order: 4; }
+
+  .head,
+  .pane[data-state='open'] .head { position: relative; top: auto; left: auto; right: auto; }
+  .num, .pane[data-state] .num { letter-spacing: 0.06em; }
+  .title,
+  .pane[data-state] .title {
+    margin: 12px 0 0 -2px;
+    font-size: 60px;
+    line-height: 0.925;
+    letter-spacing: -0.04em;
+  }
+  .subtitle { font-size: 13.4px; margin-top: 10px; }
+
+  .copy,
+  .pane[data-state='open'] .copy {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    max-width: 560px;
+    gap: 41px;
+    transform: none;
+  }
+  .copy { display: none; }
+  .pane[data-state='open'] .copy { display: flex; margin-top: 28px; }
+  .body p { font-size: 18px; line-height: 23px; }
+  .body p strong { font-size: 20px; }
+
+  .visual,
+  .pane[data-state] .visual {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(368px, 100%);
+    margin: 18px auto 0;
+  }
+  .pane[data-state='open'] .visual { margin-top: 64px; }
+
+  .toggle {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    align-self: flex-start;
+    margin-top: 12px;
+  }
+  .toggleIcon { width: 43.5px; height: 43.5px; }
+  .toggleLabel { display: inline; }
+  .pane[data-state='open'] .toggle { display: none; }
+}

@@ -1,0 +1,154 @@
+.section {
+  position: relative;
+  /* generated grain: lavender speckles with soft mid-purple glows down the left edge */
+  background:
+    var(--grain-purple) 0 0 / var(--grain-size),
+    radial-gradient(ellipse 34% 26% at 0% 8%, rgba(107, 79, 168, 0.7) 0%, rgba(107, 79, 168, 0) 100%),
+    radial-gradient(ellipse 30% 22% at 0% 52%, rgba(107, 79, 168, 0.55) 0%, rgba(107, 79, 168, 0) 100%),
+    radial-gradient(ellipse 28% 20% at 100% 4%, rgba(107, 79, 168, 0.45) 0%, rgba(107, 79, 168, 0) 100%),
+    radial-gradient(ellipse 30% 22% at 100% 92%, rgba(107, 79, 168, 0.5) 0%, rgba(107, 79, 168, 0) 100%),
+    var(--dark-purple);
+  color: var(--cream);
+  overflow: hidden;
+}
+
+
+.inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+  padding-top: 100px;
+  padding-bottom: 100px;
+  padding-inline: 62px;
+}
+
+.title { color: var(--cream); }
+.line { display: block; }
+.accent { color: var(--light-purple); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+  align-items: stretch;
+}
+.cards { display: contents; }
+
+/* ---------------------------------------------------------------- campaign card */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 24px;
+  background: var(--card-bg);
+  border: 0.3px solid var(--light-purple);
+  border-radius: var(--radius-big);
+  overflow: hidden;
+}
+.cardHead { display: flex; flex-direction: column; gap: 16px; }
+.tagRow { display: flex; flex-direction: column; gap: 12px; }
+.tag { font-weight: 500; font-size: 14px; line-height: 1.05; color: var(--accent); }
+.rule { width: 100%; height: 1px; display: block; }
+.titleGroup { display: flex; flex-direction: column; gap: 12px; }
+.cardTitle { font-weight: 700; font-size: 32px; line-height: 1.05; letter-spacing: -0.03em; }
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.05;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.dash { font-weight: 400; letter-spacing: -0.03em; }
+
+.slot { position: relative; width: 100%; height: 318px; }
+.shader { display: block; width: 100%; height: 100%; }
+.photo { position: relative; width: 100%; height: 100%; border-radius: 12px; overflow: hidden; }
+.photoImg { width: 100%; height: 100%; object-fit: cover; }
+
+.cardFoot { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; margin-top: auto; }
+.body { align-self: stretch; font-weight: 300; font-size: 13.92px; line-height: 1.05; }
+.readMore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--btn);
+  color: var(--btn-text);
+  font-weight: 500;
+  font-size: 13.8px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transition: filter 0.2s ease;
+}
+.readMore:hover { filter: brightness(1.1); }
+
+/* ---------------------------------------------------------------- "find a campaign" card */
+.find {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 24px;
+  background: var(--light-purple);
+  border: 0.3px solid var(--mid-purple);
+  border-radius: var(--radius-big);
+  overflow: hidden;
+}
+.findTop { display: flex; flex-direction: column; gap: 30px; }
+.findHead { display: flex; flex-direction: column; gap: 24px; }
+.findEyebrowRow { display: flex; flex-direction: column; gap: 10px; }
+.findEyebrow { font-weight: 600; font-size: 14px; line-height: 1; letter-spacing: 0.1em; text-transform: uppercase; }
+.findTitle { font-weight: 700; font-size: 48px; line-height: 1; letter-spacing: -0.03em; }
+.findBody { font-weight: 500; font-size: 20px; line-height: 28px; }
+.findCta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 14px 12px;
+  border-radius: 999px;
+  background: var(--dark-purple);
+  color: var(--cream);
+  font-weight: 600;
+  font-size: 14.8px;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+.findCta:hover { background: var(--deep-purple); }
+
+/* ---------------------------------------------------------------- tablet */
+@media (max-width: 1239px) {
+  .inner { padding-inline: var(--page-pad); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------- mobile */
+@media (max-width: 767px) {
+  .inner { gap: 44px; padding-top: 100px; padding-bottom: 80px; padding-inline: 24px; }
+  .title { font-size: clamp(44px, 16vw, 64px); line-height: 0.922; letter-spacing: -0.05em; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  /* the mobile design shows the three featured campaigns */
+  .cards > :nth-child(n + 4) { display: none; }
+  .card { padding: 16px 18px 20px; }
+  .slot { height: auto; aspect-ratio: 1; }
+  .cardFoot { gap: 20px; }
+  .body { font-size: 14px; }
+  .find { padding: 23px 24px; gap: 50px; }
+  .findEyebrowRow { flex-direction: column-reverse; gap: 24px; }
+  .findEyebrow { font-weight: 500; font-size: 15.9px; letter-spacing: -0.03em; line-height: 1.05; }
+  .findHead { gap: 14px; }
+  .findTitle { font-size: 47.7px; }
+  .findTop { gap: 23px; }
+  .findBody { font-size: 23.86px; line-height: 1.05; }
+  .findCta { font-weight: 500; font-size: 13.92px; letter-spacing: -0.03em; text-transform: none; }
+}

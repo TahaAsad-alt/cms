@@ -1,0 +1,120 @@
+.section {
+  --ticker-h: calc(69.5px + var(--slant));
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  color: var(--deep-purple);
+  padding-top: calc(var(--slant) + 160px);
+  padding-bottom: 113px;
+}
+
+/* grain texture with the slanted top edge (mask "Rectangle 28": 86px rise over 1440px) */
+.bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* generated grain: pink edges, cream drift through the middle (Figma texture rotated 180°) */
+  background:
+    var(--grain-pink) 0 0 / var(--grain-size),
+    radial-gradient(ellipse 48% 38% at 64% 70%, #fffbf5 0%, rgba(255, 251, 245, 0) 100%),
+    radial-gradient(ellipse 36% 26% at 38% 48%, rgba(255, 251, 245, 0.9) 0%, rgba(255, 251, 245, 0) 100%),
+    radial-gradient(ellipse 30% 24% at 92% 36%, rgba(255, 251, 245, 0.8) 0%, rgba(255, 251, 245, 0) 100%),
+    #f9e9e2;
+  /* top edge runs along the middle of the ticker band, so it is never visible */
+  clip-path: polygon(0 calc(var(--slant) + 37px), 100% 37px, 100% 100%, 0 100%);
+}
+.circlesBig { position: absolute; left: -20px; top: 1127px; width: 1396px; height: 1396px; max-width: none; }
+.circlesSmall { position: absolute; left: 1044px; top: 1162px; width: 580px; height: 580px; max-width: none; }
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 572fr) minmax(0, 644fr);
+  grid-template-areas:
+    'title lead'
+    'body  cta'
+    'cards cards';
+  column-gap: 96px;
+  row-gap: 36px;
+}
+
+.title { grid-area: title; color: var(--deep-purple); }
+.purple { color: var(--mid-purple); }
+.lead { grid-area: lead; align-self: end; margin-bottom: 4px; }
+.body { grid-area: body; }
+.cta { grid-area: cta; align-self: start; }
+
+.cards {
+  grid-area: cards;
+  margin-top: 54px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.cardWrap { position: relative; height: 440px; border-radius: var(--radius-big); overflow: hidden; }
+.shader { width: 100%; height: 100%; }
+.card { position: relative; width: 100%; height: 100%; border-radius: var(--radius-big); overflow: hidden; }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.lighten { position: absolute; inset: 0; background: var(--deep-purple); mix-blend-mode: lighten; }
+.multiply { position: absolute; inset: 0; background: #e9e2ff; mix-blend-mode: multiply; }
+.shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(21, 6, 35, 0) 45%, rgba(21, 6, 35, 0.85) 100%); }
+
+.caption {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--cream);
+}
+.capTitle { font-weight: 700; font-size: 24px; line-height: 28px; letter-spacing: -0.01em; }
+.capMeta { font-weight: 500; font-size: 15px; line-height: 20px; opacity: 0.8; }
+
+.play {
+  position: absolute;
+  top: 24px;
+  right: 24.33px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  transition: transform .2s ease;
+}
+.play img { width: 100%; height: 100%; }
+.cardWrap:hover .play { transform: scale(1.08); }
+
+/* ---- tablet ---- */
+@media (max-width: 1023px) {
+  .grid { column-gap: 48px; }
+  .cardWrap { height: 380px; }
+}
+
+/* ---- mobile ---- */
+@media (max-width: 767px) {
+  .section { padding-top: calc(var(--ticker-h) + 48px); padding-bottom: 82px; }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'title' 'lead' 'cards' 'body' 'cta';
+    row-gap: 0;
+  }
+  .title { font-size: 64px; line-height: 58.867px; }
+  .lead { margin: 30px 0 0; font-size: 20px; line-height: 28.5px; letter-spacing: -0.01em; }
+  .cards {
+    margin: 60px calc(-1 * var(--page-pad)) 0;
+    padding: 0 var(--page-pad);
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--page-pad);
+    scrollbar-width: none;
+  }
+  .cards::-webkit-scrollbar { display: none; }
+  .cardWrap { flex: none; width: 325px; max-width: 85vw; height: 392px; border-radius: 24px; scroll-snap-align: start; }
+  .card { border-radius: 24px; }
+  .capMeta { font-size: 14px; }
+  .body { margin-top: 60px; font-size: 20px; line-height: 28.5px; letter-spacing: -0.01em; }
+  .cta { margin-top: 40px; }
+}

@@ -1,0 +1,133 @@
+.section {
+  position: relative;
+  overflow: hidden;
+  background: var(--dark-green);
+  color: var(--cream);
+}
+
+/* soft blurred glows (Figma ellipses) */
+.glow { position: absolute; width: 1315px; height: 1315px; max-width: none; pointer-events: none; }
+.glowA { left: -484px; top: 235px; }
+.glowB { right: -494px; top: -653px; }
+
+.inner {
+  position: relative;
+  min-height: 1062px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 123px var(--page-pad) 80px;
+}
+
+.title { text-align: center; color: var(--cream); white-space: nowrap; }
+.green { color: var(--light-green); }
+
+.mapClip { width: 100%; margin-top: 109px; }
+.map {
+  position: relative;
+  width: min(1260px, 100%);
+  aspect-ratio: 1259.74 / 617.15;
+  margin: 0 auto;
+}
+.mapImg { width: 100%; height: 100%; display: block; }
+
+.dots { position: absolute; inset: 0; }
+.dot {
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.dot.open, .dot:hover, .dot:focus-within { z-index: 2; }
+.dotBtn {
+  display: block;
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  /* "star blink": chapters twinkle so you feel how many countries there are */
+  animation: blink 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.53s);
+}
+.dotBtn img { width: 21px; height: 21px; }
+.dotBtn:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.dot.open .dotBtn { animation: none; }
+@keyframes blink {
+  0%, 100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 0 rgba(115, 228, 145, 0)); }
+  45% { transform: scale(0.72); opacity: 0.65; }
+  60% { transform: scale(1.15); opacity: 1; filter: drop-shadow(0 0 6px rgba(115, 228, 145, 0.9)); }
+}
+@media (prefers-reduced-motion: reduce) { .dotBtn { animation: none; } }
+
+/* tooltip */
+.tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 16px);
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 18px 10px 15px;
+  border-radius: 5px;
+  background: var(--cream);
+  color: var(--deep-purple);
+  transform: translate(-50%, 6px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+.dot.open .tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.tipHead { display: flex; align-items: center; gap: 8px; }
+.tipName { font-weight: 600; font-size: 24px; line-height: 30px; letter-spacing: -0.05em; white-space: nowrap; }
+.flag { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.tipLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 16px;
+  font-weight: 600;
+  font-size: 8px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 13%;
+  white-space: nowrap;
+}
+.tipArrow { width: 9px; height: 7px; }
+.tip { position: absolute; left: 50%; top: 100%; width: 10px; height: 8px; transform: translateX(-50%) rotate(180deg); }
+
+.cta { margin-top: 0; }
+
+/* ---------------------------------------------------------------- tablet */
+@media (max-width: 1023px) {
+  .inner { min-height: 0; padding-top: 100px; padding-bottom: 80px; }
+  .mapClip { margin-top: 72px; margin-bottom: 64px; }
+}
+@media (min-width: 1024px) {
+  .cta { margin-top: 0; }
+  .mapClip { margin-bottom: 0; }
+  .inner { gap: 0; }
+  .map { margin-bottom: 0; }
+}
+
+/* ---------------------------------------------------------------- mobile: zoomed + cropped map */
+@media (max-width: 767px) {
+  .glow { display: none; }
+  .inner { padding: 83px 0 81px; min-height: 961px; }
+  .title { font-size: 64px; line-height: 0.91; letter-spacing: -0.05em; }
+  .title > span { display: block; }
+  .mapClip { margin: 55px 0 0; width: 100%; overflow: hidden; }
+  .map { width: 1045px; margin-left: calc(50% - 367px); }
+  .cta { margin-top: 71px; }
+}

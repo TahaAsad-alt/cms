@@ -1,0 +1,73 @@
+/* Diagonal marquee band. Band rises left → right by ~86px over 1440px (≈3.42°). */
+.ticker {
+  --band-h: 69.5px;
+  --rise: var(--slant);
+  position: relative;
+  margin-top: calc(-1 * var(--pull, 0px));
+  z-index: 3;
+  height: calc(var(--band-h) + var(--rise));
+  overflow: hidden;
+  pointer-events: none;
+}
+/* the next section starts at the ticker's top and slides underneath the band (Hero → Ticker → Champions) */
+.overlap { margin-bottom: calc(-1 * (var(--band-h) + var(--rise))); }
+
+.green { --band-bg: var(--dark-green); --num: var(--light-green); }
+.purple { --band-bg: var(--mid-purple); --num: var(--light-purple); }
+
+.band {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 104%;
+  height: var(--band-h);
+  transform: translate(-50%, -50%) rotate(-3.42deg);
+  background: var(--band-bg);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.track {
+  display: flex;
+  flex: none;
+  width: max-content;
+  animation: marquee 45s linear infinite;
+}
+.band:hover .track { animation-play-state: paused; }
+
+.half { display: flex; flex: none; align-items: center; }
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+  padding-right: 100px;
+}
+.bullet { width: 17.27px; height: 17.27px; flex: none; }
+.text {
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--cream);
+  white-space: nowrap;
+}
+.num { color: var(--num); margin-right: 0.28em; }
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; }
+}
+
+@media (max-width: 767px) {
+  .item { padding-right: 64px; }
+  .track { animation-duration: 35s; }
+}
