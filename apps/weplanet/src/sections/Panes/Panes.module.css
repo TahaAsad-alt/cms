@@ -5,7 +5,9 @@
 
 .panes {
   display: flex;
-  height: 900px;
+  /* Figma: 900px tall at 1440px wide; above that the row keeps the same proportion
+     so the illustrations (sized as % of each pane's width) always fit in full */
+  height: max(900px, 62.5vw);
   overflow: hidden;
 }
 
@@ -37,14 +39,14 @@
 .visual {
   position: absolute;
   aspect-ratio: 1;
-  top: 350px;
+  top: max(350px, 24.31vw);
   left: 4.17%;
   width: 91.67%;
   pointer-events: none;
   transition: left 500ms var(--ease), top 500ms var(--ease), width 500ms var(--ease);
 }
-.pane[data-state='narrow'] .visual { top: 460px; left: -3.57%; width: 107.1%; }
-.pane[data-state='open'] .visual { top: 350px; left: 53.18%; width: 45.45%; }
+.pane[data-state='narrow'] .visual { top: max(460px, 31.94vw); left: -3.57%; width: 107.1%; }
+.pane[data-state='open'] .visual { top: max(350px, 24.31vw); left: 53.18%; width: 45.45%; }
 .halo {
   position: absolute;
   width: 86%;
