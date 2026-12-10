@@ -9,7 +9,7 @@
   background:
     var(--grain-purple) 0 0 / var(--grain-size),
     radial-gradient(ellipse 26% 60% at 100% 22%, rgba(98, 84, 160, 1) 0%, rgba(98, 84, 160, 0.85) 35%, rgba(98, 84, 160, 0) 100%),
-    radial-gradient(ellipse 26% 50% at 100% 92%, rgba(98, 84, 160, 0.9) 0%, rgba(98, 84, 160, 0) 100%),
+    radial-gradient(ellipse 26% 50% at 100% 92%, rgba(98, 84, 160, 0.9) 0%, rgba(98, 84, 160, 0.648) 22%, rgba(98, 84, 160, 0.378) 45%, rgba(98, 84, 160, 0.153) 70%, rgba(98, 84, 160, 0.036) 88%, rgba(98, 84, 160, 0) 100%),
     var(--dark-green);
   clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
   padding: calc(var(--slant) + 120px) 0 153px;

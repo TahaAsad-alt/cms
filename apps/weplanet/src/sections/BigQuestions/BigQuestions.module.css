@@ -3,10 +3,10 @@
   /* generated grain: lavender speckles with soft mid-purple glows down the left edge */
   background:
     var(--grain-purple) 0 0 / var(--grain-size),
-    radial-gradient(ellipse 34% 26% at 0% 8%, rgba(107, 79, 168, 0.7) 0%, rgba(107, 79, 168, 0) 100%),
-    radial-gradient(ellipse 30% 22% at 0% 52%, rgba(107, 79, 168, 0.55) 0%, rgba(107, 79, 168, 0) 100%),
-    radial-gradient(ellipse 28% 20% at 100% 4%, rgba(107, 79, 168, 0.45) 0%, rgba(107, 79, 168, 0) 100%),
-    radial-gradient(ellipse 30% 22% at 100% 92%, rgba(107, 79, 168, 0.5) 0%, rgba(107, 79, 168, 0) 100%),
+    radial-gradient(ellipse 34% 26% at 0% 8%, rgba(107, 79, 168, 0.7) 0%, rgba(107, 79, 168, 0.504) 22%, rgba(107, 79, 168, 0.294) 45%, rgba(107, 79, 168, 0.119) 70%, rgba(107, 79, 168, 0.028) 88%, rgba(107, 79, 168, 0) 100%),
+    radial-gradient(ellipse 30% 22% at 0% 52%, rgba(107, 79, 168, 0.55) 0%, rgba(107, 79, 168, 0.396) 22%, rgba(107, 79, 168, 0.231) 45%, rgba(107, 79, 168, 0.094) 70%, rgba(107, 79, 168, 0.022) 88%, rgba(107, 79, 168, 0) 100%),
+    radial-gradient(ellipse 28% 20% at 100% 4%, rgba(107, 79, 168, 0.45) 0%, rgba(107, 79, 168, 0.324) 22%, rgba(107, 79, 168, 0.189) 45%, rgba(107, 79, 168, 0.077) 70%, rgba(107, 79, 168, 0.018) 88%, rgba(107, 79, 168, 0) 100%),
+    radial-gradient(ellipse 30% 22% at 100% 92%, rgba(107, 79, 168, 0.5) 0%, rgba(107, 79, 168, 0.36) 22%, rgba(107, 79, 168, 0.21) 45%, rgba(107, 79, 168, 0.085) 70%, rgba(107, 79, 168, 0.02) 88%, rgba(107, 79, 168, 0) 100%),
     var(--dark-purple);
   color: var(--cream);
   overflow: hidden;
