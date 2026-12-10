@@ -1,0 +1,15 @@
+node_modules/
+.next/
+dist/
+.turbo/
+.env
+*.db
+*.db-*
+apps/cms/media/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+.playwright-mcp/
+.*-dev.log
+apps/cms/public/sdk/
