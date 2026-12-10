@@ -1,0 +1,15 @@
+{
+  "name": "@cms/react",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
+  },
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": { "@cms/core": "0.1.0", "@cms/protocol": "0.1.0" },
+  "peerDependencies": { "react": ">=18" },
+  "devDependencies": { "@types/react": "19.2.14" }
+}
