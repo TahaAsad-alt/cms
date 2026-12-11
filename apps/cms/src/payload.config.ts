@@ -3,6 +3,7 @@ import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
 import { buildConfig, type Plugin } from 'payload'
 import sharp from 'sharp'
@@ -21,12 +22,24 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const dbUrl = process.env.DATABASE_URL || 'file:./cms.db'
+// Postgres (Neon on Vercel) uses versioned migrations in src/migrations, run by `payload migrate`
+// during the Vercel build. Local SQLite keeps auto-pushing the schema in dev.
 const db = dbUrl.startsWith('postgres')
-  ? postgresAdapter({ pool: { connectionString: dbUrl } })
-  : sqliteAdapter({ client: { url: dbUrl } })
+  ? postgresAdapter({ pool: { connectionString: dbUrl }, migrationDir: path.resolve(dirname, 'migrations') })
+  : sqliteAdapter({ client: { url: dbUrl }, migrationDir: path.resolve(dirname, 'migrations-sqlite') })
 
 const plugins: Plugin[] = []
-if (process.env.S3_BUCKET) {
+// Media storage: Vercel Blob when its token is set (Vercel deploys), else S3, else local disk.
+if (process.env.BLOB_READ_WRITE_TOKEN) {
+  plugins.push(
+    vercelBlobStorage({
+      collections: { media: true },
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      // upload straight from the browser, so files above the 4.5 MB serverless body limit work
+      clientUploads: true,
+    }),
+  )
+} else if (process.env.S3_BUCKET) {
   plugins.push(
     s3Storage({
       collections: {

@@ -13,9 +13,12 @@
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
     "typecheck": "tsc --noEmit",
-    "predev": "npm run build:sdk"
+    "predev": "npm run build:sdk",
+    "build:vercel": "npm run build:sdk && cross-env NODE_OPTIONS=--no-deprecation payload migrate && cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
+    "import:local": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/import-local.ts"
   },
   "dependencies": {
+    "@cms/core": "^0.1.0",
     "@cms/protocol": "^0.1.0",
     "@payloadcms/db-postgres": "3.95.0",
     "@payloadcms/db-sqlite": "3.95.0",
@@ -23,6 +26,7 @@
     "@payloadcms/next": "3.95.0",
     "@payloadcms/richtext-lexical": "3.95.0",
     "@payloadcms/storage-s3": "3.95.0",
+    "@payloadcms/storage-vercel-blob": "3.95.0",
     "@payloadcms/ui": "3.95.0",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
@@ -31,10 +35,10 @@
     "payload": "3.95.0",
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "sharp": "0.35.4",
-    "@cms/core": "^0.1.0"
+    "sharp": "0.35.4"
   },
   "devDependencies": {
+    "@libsql/client": "^0.14.0",
     "@types/node": "22.19.9",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
