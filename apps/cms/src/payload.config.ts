@@ -30,16 +30,18 @@ const db = dbUrl.startsWith('postgres')
 
 const plugins: Plugin[] = []
 // Media storage: Vercel Blob when its token is set (Vercel deploys), else S3, else local disk.
-if (process.env.BLOB_READ_WRITE_TOKEN) {
-  plugins.push(
-    vercelBlobStorage({
-      collections: { media: true },
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-      // upload straight from the browser, so files above the 4.5 MB serverless body limit work
-      clientUploads: true,
-    }),
-  )
-} else if (process.env.S3_BUCKET) {
+// The Blob plugin is always registered (disabled without a token) so the generated admin
+// import map is the same in local dev and on Vercel.
+plugins.push(
+  vercelBlobStorage({
+    enabled: !!process.env.BLOB_READ_WRITE_TOKEN,
+    collections: { media: true },
+    token: process.env.BLOB_READ_WRITE_TOKEN || '',
+    // upload straight from the browser, so files above the 4.5 MB serverless body limit work
+    clientUploads: true,
+  }),
+)
+if (!process.env.BLOB_READ_WRITE_TOKEN && process.env.S3_BUCKET) {
   plugins.push(
     s3Storage({
       collections: {
