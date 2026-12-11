@@ -127,3 +127,11 @@ export function sanitizeHtml(html: string): string {
 export function stripHtml(html: string) {
   return html.replace(/<[^>]+>/g, '')
 }
+
+/**
+ * Build keys under a prefix so one section component can be placed many times:
+ *   const k = keyScope('home.hero'); k('title') // "home.hero.title"
+ */
+export function keyScope(prefix: string) {
+  return (field: string) => (prefix ? `${prefix}.${field}` : field)
+}

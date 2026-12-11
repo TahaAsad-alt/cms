@@ -7,12 +7,14 @@
     "examples/*"
   ],
   "scripts": {
-    "dev": "turbo run dev --parallel",
-    "dev:cms": "npm run dev -w @cms/admin",
-    "dev:site": "npm run dev -w weplanet",
+    "dev": "turbo run dev",
+    "dev:cms": "turbo run dev --filter=@cms/admin...",
+    "dev:site": "turbo run dev --filter=weplanet...",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "seed": "npm run seed -w @cms/admin"
+    "seed": "npm run seed -w @cms/admin",
+    "build:packages": "turbo run build --filter=./packages/*",
+    "release": "npm run build:packages && node scripts/pack.mjs"
   },
   "devDependencies": {
     "turbo": "^2.11.14",

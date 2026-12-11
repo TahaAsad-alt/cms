@@ -60,6 +60,32 @@ Value types: `text`, `richText` (sanitised HTML subset), `image`, `link`, `list`
 1. In the admin, go to **Settings → Sites → Create**: give it a name, a slug and its preview URL (where the visual editor loads the site). Optionally add a revalidate URL and secret.
 2. Integrate the site.
 
+### Installing the SDK in another repo
+The SDK packages build to `dist/` and are versioned (`0.1.0`). Until they are on a registry, ship them as tarballs:
+```bash
+npm run release                 # in this repo -> release/cms-protocol-0.1.0.tgz, cms-core-…, cms-react-…
+# copy the three .tgz files into the site repo's vendor/ folder, then in the site repo:
+npm i ./vendor/cms-protocol-0.1.0.tgz ./vendor/cms-core-0.1.0.tgz ./vendor/cms-react-0.1.0.tgz
+```
+To use a registry later (npm or GitHub Packages), run `npm publish` in each `packages/*` folder and install plain versions instead.
+
+### Reusable sections
+Write each section with a `prefix` and keep its defaults in a separate file, so it can be placed on any page, any number of times:
+```tsx
+// sections/Hero/Hero.tsx
+import { Text, keyScope } from '@cms/react'
+import { heroDefaults, type HeroContent } from './defaults'
+
+export function Hero({ prefix = 'home.hero', defaults }: { prefix?: string; defaults?: Partial<HeroContent> }) {
+  const k = keyScope(prefix)               // k('title') -> "home.hero.title"
+  const d = { ...heroDefaults, ...defaults }
+  return <Text k={k('title')} as="h1">{d.title}</Text>
+}
+
+// app/about/page.tsx: same component, its own content
+<Hero prefix="about.hero" defaults={{ title: 'About us' }} />
+```
+
 ### React / Next.js (App Router)
 ```tsx
 // app/page.tsx (server component)

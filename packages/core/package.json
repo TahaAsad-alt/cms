@@ -1,17 +1,40 @@
 {
   "name": "@cms/core",
   "version": "0.1.0",
+  "description": "Framework-agnostic CMS SDK: content client, DOM binding and visual-editor overlay",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TahaAsad-alt/cms.git"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./editor": "./src/editor/overlay.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./editor": {
+      "types": "./dist/editor.d.ts",
+      "import": "./dist/editor.js"
+    },
+    "./browser": "./dist/cms.js"
   },
   "scripts": {
-    "build": "esbuild src/browser.ts --bundle --format=iife --minify --target=es2020 --outfile=dist/cms.js",
+    "build": "tsup",
+    "dev": "tsup --watch",
     "typecheck": "tsc -p tsconfig.json"
   },
-  "dependencies": { "@cms/protocol": "0.1.0" },
-  "devDependencies": { "esbuild": "^0.25.0" }
+  "dependencies": {
+    "@cms/protocol": "^0.1.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  }
 }
