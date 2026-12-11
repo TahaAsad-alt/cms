@@ -1,28 +1,31 @@
 'use client'
-import { Text, Img, CmsLink, List } from '@cms/react'
+import { Text, Img, CmsLink, List, keyScope } from '@cms/react'
 import { ShaderEffect } from '@figma/expressive-components'
 import { CtaPill } from '@/components/CtaPill'
 import { setup as duotoneSetup, render as duotoneRender, manifest as duotoneManifest } from '../../lib/custom-effects/CodeComponentId_3f7862ae18876d709a335fbfc31bccf8bb7e4408_571'
 import s from './Champions.module.css'
+import { championsDefaults, type ChampionsContent } from './defaults'
 
 type Rgba = { r: number; g: number; b: number; a: number }
 const HIGHLIGHT: Rgba = { r: 1, g: 0.949999988079071, b: 0.8500000238418579, a: 1 }
 const SHADOW_PURPLE: Rgba = { r: 0.250980406999588, g: 0.13333334028720856, b: 0.3803921639919281, a: 1 }
 const SHADOW_DEEP: Rgba = { r: 0.1414203941822052, g: 0.051031943410634995, b: 0.26361554861068726, a: 1 }
+const SHADOWS: Record<ChampionsContent['cards'][number]['tone'], Rgba> = { purple: SHADOW_PURPLE, deep: SHADOW_DEEP }
 
 const duotone = (shadow: Rgba) => [
   { setup: duotoneSetup, render: duotoneRender, params: { contrast: 50, blendMix: 100, shadow, highlight: HIGHLIGHT, midpoint: 50 }, manifest: duotoneManifest },
 ]
 
-type Card = { id: string; title: string; meta: string; img: string; mobileImg?: string; shadow: Rgba; lighten: boolean }
+export type ChampionsProps = {
+  /** Key prefix in the CMS. */
+  prefix?: string
+  /** Override any in-code default for this placement. */
+  defaults?: Partial<ChampionsContent>
+}
 
-const cards: Card[] = [
-  { id: 'genes', title: 'Give Genes a Chance', meta: 'Case file · Open letter, 37 Nobel laureates', img: '/assets/champions/card-genes.png', shadow: SHADOW_PURPLE, lighten: true },
-  { id: 'dontstop', title: 'Don’t Stop Me Now', meta: 'Case file · Belgium', img: '/assets/champions/card-dontstop.png', mobileImg: '/assets/champions/card-dontstop-mobile.png', shadow: SHADOW_PURPLE, lighten: true },
-  { id: 'burgers', title: 'Save Our Burgers', meta: 'Case file', img: '/assets/champions/card-burgers.png', shadow: SHADOW_DEEP, lighten: false },
-]
-
-export function Champions() {
+export function Champions({ prefix = 'home.champions', defaults }: ChampionsProps) {
+  const k = keyScope(prefix)
+  const d = { ...championsDefaults, ...defaults }
   return (
     <section className={s.section}>
       <div className={s.bg} aria-hidden>
@@ -32,25 +35,25 @@ export function Champions() {
 
       <div className={`container ${s.grid}`}>
         <h2 className={`h1 ${s.title}`}>
-          <Text k="home.champions.titleA">Science needs </Text>
-          <Text k="home.champions.titleB" className={s.purple}>champions</Text>
+          <Text k={k('titleA')}>{d.titleA}</Text>
+          <Text k={k('titleB')} className={s.purple}>{d.titleB}</Text>
         </h2>
-        <Text k="home.champions.lead" as="p" className={`text-lg ${s.lead}`}>
-          Science, technology, and modern progress need advocates. When a technology loses its social license, its potential to benefit humanity remains locked away. Our mission is to combat misinformation and defend and champion the solutions and science we need to scale up, whether it&apos;s in climate, food or ecology.
+        <Text k={k('lead')} as="p" className={`text-lg ${s.lead}`}>
+          {d.lead}
         </Text>
-        <Text k="home.champions.body" as="p" className={`text-lg ${s.body}`}>
-          We are committed to fighting both doomerism that paralyzes action and denial that rejects the urgency of the planet&apos;s ecological crisis.
+        <Text k={k('body')} as="p" className={`text-lg ${s.body}`}>
+          {d.body}
         </Text>
         <div className={s.cta}>
-          <CtaPill k="home.champions.cta" href="#" arrowSrc="/assets/champions/arrow-ink.svg" color="var(--deep-purple)" textColor="var(--cream)">
-            Meet the people
+          <CtaPill k={k('cta')} href={d.cta.href} arrowSrc="/assets/champions/arrow-ink.svg" color="var(--deep-purple)" textColor="var(--cream)">
+            {d.cta.label}
           </CtaPill>
         </div>
 
-        <List k="home.champions.cards" items={cards} className={s.cards}>
+        <List k={k('cards')} items={d.cards} className={s.cards}>
           {(item) => (
             <article className={s.cardWrap}>
-              <ShaderEffect className={s.shader} shaders={duotone(item.d.shadow)}>
+              <ShaderEffect className={s.shader} shaders={duotone(SHADOWS[item.d.tone] ?? SHADOW_PURPLE)}>
                 <div className={s.card}>
                   <Img k={item.key('image')} src={item.d.img} mobileSrc={item.d.mobileImg} alt={item.d.title} className={s.photo} />
                   {item.d.lighten && <div className={s.lighten} />}
@@ -64,7 +67,7 @@ export function Champions() {
               </ShaderEffect>
               <CmsLink
                 k={item.key('link')}
-                href="#"
+                href={item.d.href}
                 className={s.play}
                 aria-label={`Play: ${item.d.title}`}
                 before={<img src="/assets/champions/play.svg" alt="" width={52} height={52} />}

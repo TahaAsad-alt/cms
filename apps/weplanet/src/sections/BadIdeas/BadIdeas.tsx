@@ -1,40 +1,37 @@
 'use client'
-import { CmsLink, Img, List, Text } from '@cms/react'
+import { CmsLink, Img, List, Text, keyScope } from '@cms/react'
 import { CtaPill } from '@/components/CtaPill'
 import s from './BadIdeas.module.css'
+import { badIdeasDefaults, type BadIdeasContent } from './defaults'
 
-const A = '/assets/badideas'
+export type BadIdeasProps = {
+  /** Key prefix in the CMS. Change it to place a second BadIdeas section. */
+  prefix?: string
+  /** Override any in-code default for this placement. */
+  defaults?: Partial<BadIdeasContent>
+}
 
-const platforms = [
-  { id: 'youtube', name: 'YouTube', icon: `${A}/icon-youtube.svg`, w: 34, h: 25 },
-  { id: 'apple', name: 'Apple Podcasts', icon: `${A}/icon-podcasts.svg`, w: 34, h: 24 },
-  { id: 'spotify', name: 'Spotify', icon: `${A}/icon-spotify.svg`, w: 34, h: 24 },
-  { id: 'amazon', name: 'Amazon Music', icon: `${A}/icon-amazon.svg`, w: 34, h: 24 },
-  { id: 'pocketcasts', name: 'Pocket Casts', icon: `${A}/icon-pocketcasts.svg`, w: 24, h: 24 },
-]
-
-const episode = { tag: 'Episode #47', date: 'Sep 28, 2026', title: 'Genomic techniques and gene editing', img: `${A}/thumb.png` }
-const episodes = ['ep1', 'ep2', 'ep3', 'ep4', 'ep5', 'ep6'].map((id) => ({ id, ...episode }))
-
-export function BadIdeas() {
+export function BadIdeas({ prefix = 'home.badideas', defaults }: BadIdeasProps) {
+  const k = keyScope(prefix)
+  const d = { ...badIdeasDefaults, ...defaults }
   return (
     <section className={s.section}>
       <div className={s.inner}>
         <div className={s.intro}>
           <h2 className={`h2 ${s.title}`}>
-            <Text k="home.badideas.titleA">Saving the world from </Text>
-            <Text k="home.badideas.titleB" className={s.accent}>bad ideas</Text>
+            <Text k={k('titleA')}>{d.titleA}</Text>
+            <Text k={k('titleB')} className={s.accent}>{d.titleB}</Text>
           </h2>
-          <Text k="home.badideas.subtitle" as="p" className={`text-lg ${s.subtitle}`}>The conversation the green movement isn’t having </Text>
+          <Text k={k('subtitle')} as="p" className={`text-lg ${s.subtitle}`}>{d.subtitle}</Text>
 
           <div className={s.listen}>
-            <Text k="home.badideas.listenLabel" as="p" className={`eyebrow ${s.listenLabel}`}>LISTEN ON:</Text>
-            <List k="home.badideas.platforms" items={platforms} className={s.platforms}>
+            <Text k={k('listenLabel')} as="p" className={`eyebrow ${s.listenLabel}`}>{d.listenLabel}</Text>
+            <List k={k('platforms')} items={d.platforms} className={s.platforms}>
               {(item) => (
                 <div className={s.platform}>
                   <CmsLink
                     k={item.key('link')}
-                    href="#"
+                    href={item.d.href}
                     aria-label={item.d.name}
                     className={s.platformLink}
                     before={<Img k={item.key('icon')} src={item.d.icon} alt={item.d.name} width={item.d.w} height={item.d.h} className={s.platformIcon} />}
@@ -46,18 +43,18 @@ export function BadIdeas() {
 
           <div className={s.host}>
             <div className={s.hostPhoto}>
-              <Img k="home.badideas.hostPhoto" src={`${A}/host.png`} alt="Michael Shermer" />
+              <Img k={k('hostPhoto')} src={d.hostPhoto.src} alt={d.hostPhoto.alt} />
             </div>
-            <Text k="home.badideas.hostText" as="p" className={`text-sm ${s.hostText}`}>
-              The Michael Shermer Show is a series of long-form conversations between Dr. Michael Shermer and leading scientists, philosophers, historians, scholars
+            <Text k={k('hostText')} as="p" className={`text-sm ${s.hostText}`}>
+              {d.hostText}
             </Text>
           </div>
         </div>
 
-        <List k="home.badideas.episodes" items={episodes} className={s.grid}>
+        <List k={k('episodes')} items={d.episodes} className={s.grid}>
           {(item) => (
             <article className={s.card}>
-              <a href="#" className={s.thumb} aria-label={item.d.title}>
+              <a href={item.d.href} className={s.thumb} aria-label={item.d.title}>
                 <Img k={item.key('image')} src={item.d.img} alt="" />
                 <span className={s.thumbTint} aria-hidden />
               </a>
@@ -73,7 +70,7 @@ export function BadIdeas() {
         </List>
 
         <div className={s.cta}>
-          <CtaPill k="home.badideas.cta" href="#" color="var(--dark-green)" arrowSrc={`${A}/arrow-green.svg`}>Explore more Episodes</CtaPill>
+          <CtaPill k={k('cta')} href={d.cta.href} color="var(--dark-green)" arrowSrc={d.cta.arrowSrc}>{d.cta.label}</CtaPill>
         </div>
       </div>
     </section>

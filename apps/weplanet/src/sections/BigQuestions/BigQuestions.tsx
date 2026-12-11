@@ -1,5 +1,5 @@
 'use client'
-import { Text, Img, CmsLink, List } from '@cms/react'
+import { Text, Img, CmsLink, List, keyScope } from '@cms/react'
 import { ShaderEffect } from '@figma/expressive-components'
 import {
   setup as duotoneSetup,
@@ -7,14 +7,9 @@ import {
   manifest as duotoneManifest,
 } from '../../lib/custom-effects/CodeComponentId_3f7862ae18876d709a335fbfc31bccf8bb7e4408_571'
 import s from './BigQuestions.module.css'
-
-type RGBA = { r: number; g: number; b: number; a: number }
+import { bigQuestionsDefaults, type BigQuestionsContent, type RGBA } from './defaults'
 
 const HIGHLIGHT: RGBA = { r: 0.9607843160629272, g: 0.9607843160629272, b: 0.9607843160629272, a: 1 }
-const SHADOW_GREEN: RGBA = { r: 0.003921568859368563, g: 0.42352941632270813, b: 0.32549020648002625, a: 1 }
-const SHADOW_DEEP_GREEN: RGBA = { r: 0, g: 0.20392157137393951, b: 0.1764705926179886, a: 1 }
-const SHADOW_PURPLE: RGBA = { r: 0.250980406999588, g: 0.13333334028720856, b: 0.3803921639919281, a: 1 }
-
 const duotone = (shadow: RGBA) => [
   {
     setup: duotoneSetup,
@@ -24,45 +19,26 @@ const duotone = (shadow: RGBA) => [
   },
 ]
 
-type Card = {
-  id: string
-  tag: string
-  title: string
-  mission: string
-  kind: string
-  body: string
-  cta: string
-  img: string
-  imgPos?: string
-  /** duotone shadow colour; undefined = full-colour photo */
-  shadow?: RGBA
-  bg: string
-  accent: string
-  button: string
-  buttonText: string
+export type BigQuestionsProps = {
+  /** Key prefix in the CMS. Change it to place a second BigQuestions (e.g. "about.questions"). */
+  prefix?: string
+  /** Override any in-code default for this placement. */
+  defaults?: Partial<BigQuestionsContent>
 }
 
-const BODY = 'Science-led conversations about the future of food. We believe modern humanity and nature.'
-
-const cards: Card[] = [
-  { id: 'krilling', tag: '#StopTheKrilling', title: 'Stop the Krilling', mission: 'Stop at 2°', kind: 'Live', body: BODY, cta: 'Read more', img: '/assets/questions/krill.png', imgPos: '0% 50%', shadow: SHADOW_GREEN, bg: '#00342d', accent: '#73e491', button: '#016c53', buttonText: '#fffcf5' },
-  { id: 'genes', tag: '#GiveGenesAChance', title: 'Give Genes a Chance', mission: 'Energy abundance', kind: 'Petition', body: BODY, cta: 'Read more', img: '/assets/questions/genes.png', shadow: SHADOW_PURPLE, bg: '#1d023c', accent: '#b18dff', button: '#b18dff', buttonText: '#fffcf5' },
-  { id: 'waste', tag: '#WhatAWaste', title: 'What a Waste', mission: 'Petition', kind: 'Open letter', body: BODY, cta: 'Read more', img: '/assets/questions/waste.png', bg: '#260d17', accent: '#e05a4e', button: '#e05a4e', buttonText: '#fffcf5' },
-  { id: 'dontstop', tag: '#Don’tStopMeNnow', title: 'Don’t Stop Me now', mission: 'Energy Abundance', kind: 'Event', body: BODY, cta: 'Read more', img: '/assets/questions/dontstop.png', shadow: SHADOW_PURPLE, bg: '#351a50', accent: '#b18dff', button: '#b18dff', buttonText: '#fffcf5' },
-  { id: 'rebootfood', tag: '#Reboot Food', title: 'Reboot Food', mission: 'Reboot Food', kind: 'Open letter', body: BODY, cta: 'Read more', img: '/assets/questions/food.png', shadow: SHADOW_DEEP_GREEN, bg: '#002815', accent: '#73e491', button: '#016c53', buttonText: '#fffcf5' },
-]
-
-export function BigQuestions() {
+export function BigQuestions({ prefix = 'home.questions', defaults }: BigQuestionsProps) {
+  const k = keyScope(prefix)
+  const content = { ...bigQuestionsDefaults, ...defaults }
   return (
     <section className={s.section}>
       <div className={`container ${s.inner}`}>
         <h2 className={`h1 ${s.title}`}>
-          <Text k="home.questions.titleA" className={s.line}>Big questions.</Text>
-          <Text k="home.questions.titleB" className={`${s.line} ${s.accent}`}>Collective action.</Text>
+          <Text k={k('titleA')} className={s.line}>{content.titleA}</Text>
+          <Text k={k('titleB')} className={`${s.line} ${s.accent}`}>{content.titleB}</Text>
         </h2>
 
         <div className={s.grid}>
-          <List k="home.questions.cards" items={cards} className={s.cards}>
+          <List k={k('cards')} items={content.cards} className={s.cards}>
             {(item) => {
               const d = item.d
               const photo = (
@@ -100,7 +76,7 @@ export function BigQuestions() {
                   </div>
                   <div className={s.cardFoot}>
                     <Text k={item.key('body')} as="p" className={s.body}>{d.body}</Text>
-                    <CmsLink k={item.key('link')} href="#" className={s.readMore}>{d.cta}</CmsLink>
+                    <CmsLink k={item.key('link')} href={d.href} className={s.readMore}>{d.cta}</CmsLink>
                   </div>
                 </article>
               )
@@ -111,14 +87,14 @@ export function BigQuestions() {
             <div className={s.findTop}>
               <div className={s.findHead}>
                 <div className={s.findEyebrowRow}>
-                  <Text k="home.questions.find.eyebrow" as="p" className={s.findEyebrow}>More ways to take part</Text>
+                  <Text k={k('find.eyebrow')} as="p" className={s.findEyebrow}>{content.find.eyebrow}</Text>
                   <img src="/assets/questions/line-light.svg" alt="" width={368} height={1} className={s.rule} />
                 </div>
-                <Text k="home.questions.find.title" as="h3" className={s.findTitle}>Find a campaign that matters to you.</Text>
+                <Text k={k('find.title')} as="h3" className={s.findTitle}>{content.find.title}</Text>
               </div>
-              <Text k="home.questions.find.body" as="p" className={s.findBody}>Browse campaigns, petition and events across our network.</Text>
+              <Text k={k('find.body')} as="p" className={s.findBody}>{content.find.body}</Text>
             </div>
-            <CmsLink k="home.questions.find.cta" href="#" className={s.findCta}>View all campaigns</CmsLink>
+            <CmsLink k={k('find.cta')} href={content.find.cta.href} className={s.findCta}>{content.find.cta.label}</CmsLink>
           </aside>
         </div>
       </div>

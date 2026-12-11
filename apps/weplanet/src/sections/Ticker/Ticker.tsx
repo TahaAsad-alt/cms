@@ -1,17 +1,9 @@
 'use client'
-import { Text, List, useCmsValue, type ListValue, type ListItemRef, type TextValue } from '@cms/react'
+import { Text, List, keyScope, useCmsValue, type ListValue, type ListItemRef, type TextValue } from '@cms/react'
 import s from './Ticker.module.css'
+import { tickerDefaults, type TickerContent } from './defaults'
 
-type Item = { id: string; num: string; label: string }
-
-const defaults: Item[] = [
-  { id: 'campaigns', num: '72+', label: 'Campaigns' },
-  { id: 'reports', num: 'XX', label: 'Reports' },
-  { id: 'scientists', num: '75+', label: 'Scientists engaged' },
-  { id: 'chapters', num: 'XX', label: 'Active chapter countries' },
-  { id: 'media', num: 'XX', label: 'Media mentions' },
-  { id: 'petition', num: '754,060', label: 'Petition signatures' },
-]
+type Item = TickerContent['items'][number]
 
 const variants = {
   green: { bullet: '/assets/ticker/bullet-green.svg', cls: s.green },
@@ -19,8 +11,10 @@ const variants = {
 } as const
 
 export type TickerProps = {
-  /** CMS key prefix; the items list lives at `${cmsKey}.items` */
-  cmsKey?: string
+  /** Key prefix in the CMS; the items list lives at `${prefix}.items` */
+  prefix?: string
+  /** Override any in-code default for this placement. */
+  defaults?: Partial<TickerContent>
   /** green (dark green band, first instance) or purple (mid purple band, second instance 2516:11013) */
   variant?: keyof typeof variants
   /** pull the following section up underneath the band, as in the design (Hero → Ticker → Champions) */
@@ -44,10 +38,10 @@ function CloneItem({ listKey, id, base, bullet }: { listKey: string; id: string;
   )
 }
 
-function Clone({ listKey, bullet }: { listKey: string; bullet: string }) {
+function Clone({ listKey, items, bullet }: { listKey: string; items: Item[]; bullet: string }) {
   const v = useCmsValue<ListValue>(listKey)
-  const byId = new Map(defaults.map((d) => [d.id, d]))
-  const refs: ListItemRef[] = v?.items ?? defaults.map((d) => ({ id: d.id }))
+  const byId = new Map(items.map((d) => [d.id, d]))
+  const refs: ListItemRef[] = v?.items ?? items.map((d) => ({ id: d.id }))
   return (
     <div className={s.half} aria-hidden>
       {refs.map((r) => (
@@ -57,14 +51,16 @@ function Clone({ listKey, bullet }: { listKey: string; bullet: string }) {
   )
 }
 
-export function Ticker({ cmsKey = 'home.ticker', variant = 'green', overlapNext = true, pull = '0px' }: TickerProps) {
+export function Ticker({ prefix = 'home.ticker', defaults, variant = 'green', overlapNext = true, pull = '0px' }: TickerProps) {
+  const k = keyScope(prefix)
+  const d = { ...tickerDefaults, ...defaults }
   const v = variants[variant]
-  const listKey = `${cmsKey}.items`
+  const listKey = k('items')
   return (
     <section className={`${s.ticker} ${v.cls} ${overlapNext ? s.overlap : ''}`} style={{ ['--pull' as string]: pull }} aria-label="WePlanet in numbers">
       <div className={s.band}>
         <div className={s.track}>
-          <List k={listKey} items={defaults} className={s.half}>
+          <List k={listKey} items={d.items} className={s.half}>
             {(item) => (
               <div className={s.item}>
                 <img src={v.bullet} alt="" width={17.27} height={17.27} className={s.bullet} />
@@ -75,7 +71,7 @@ export function Ticker({ cmsKey = 'home.ticker', variant = 'green', overlapNext 
               </div>
             )}
           </List>
-          <Clone listKey={listKey} bullet={v.bullet} />
+          <Clone listKey={listKey} items={d.items} bullet={v.bullet} />
         </div>
       </div>
     </section>

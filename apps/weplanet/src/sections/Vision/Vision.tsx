@@ -1,39 +1,49 @@
 'use client'
-import { Img, Text } from '@cms/react'
+import { Img, Text, keyScope } from '@cms/react'
 import { useState } from 'react'
 import { CtaPill } from '@/components/CtaPill'
 import s from './Vision.module.css'
+import { visionDefaults, type VisionContent } from './defaults'
 
 const A = '/assets/vision'
 
-export function Vision() {
+export type VisionProps = {
+  /** Key prefix in the CMS. Change it to place a second Vision section. */
+  prefix?: string
+  /** Override any in-code default for this placement. */
+  defaults?: Partial<VisionContent>
+}
+
+export function Vision({ prefix = 'home.vision', defaults }: VisionProps) {
+  const k = keyScope(prefix)
+  const d = { ...visionDefaults, ...defaults }
   const [playing, setPlaying] = useState(false)
 
   return (
     <section className={s.section}>
       <div className={s.inner}>
         <h2 className={`h1 ${s.title}`}>
-          <Text k="home.vision.titleA">Our </Text>
-          <Text k="home.vision.titleB" className={s.green}>Vision</Text>
+          <Text k={k('titleA')}>{d.titleA}</Text>
+          <Text k={k('titleB')} className={s.green}>{d.titleB}</Text>
         </h2>
 
         <div className={`${s.pillar} ${s.liberate}`}>
-          <Text k="home.vision.pillar1Title" as="h3" className={`h4 ${s.pillarTitle}`}>Liberate Nature</Text>
-          <Text k="home.vision.pillar1Body" as="p" className={`text-md ${s.pillarBody}`}>
-            Abundant clean energy, modern agriculture and the fight against global poverty lay the foundations for giving land back to nature.
+          <Text k={k('pillar1Title')} as="h3" className={`h4 ${s.pillarTitle}`}>{d.pillar1Title}</Text>
+          <Text k={k('pillar1Body')} as="p" className={`text-md ${s.pillarBody}`}>
+            {d.pillar1Body}
           </Text>
         </div>
 
         <div className={`${s.pillar} ${s.elevate}`}>
-          <Text k="home.vision.pillar2Title" as="h3" className={`h4 ${s.pillarTitle}`}>Elevate Humanity</Text>
-          <Text k="home.vision.pillar2Body" as="p" className={`text-md ${s.pillarBody}`}>
-            Prosperity for 10 billion people, and more room for nature. We can have both, with science and innovation.
+          <Text k={k('pillar2Title')} as="h3" className={`h4 ${s.pillarTitle}`}>{d.pillar2Title}</Text>
+          <Text k={k('pillar2Body')} as="p" className={`text-md ${s.pillarBody}`}>
+            {d.pillar2Body}
           </Text>
         </div>
 
         <figure className={`${s.figure} ${playing ? s.playing : ''}`}>
           <div className={s.photo}>
-            <Img k="home.vision.photo" src={`${A}/figure.png`} alt="WePlanet speakers on stage" />
+            <Img k={k('photo')} src={d.photo.src} alt={d.photo.alt} />
           </div>
           <span className={s.tint} aria-hidden />
           <span className={s.corner} aria-hidden>
@@ -45,7 +55,7 @@ export function Vision() {
         </figure>
 
         <div className={s.cta}>
-          <CtaPill k="home.vision.cta" href="#" color="var(--cream)" textColor="var(--dark-green)" arrowSrc={`${A}/arrow-cream.svg`}>Go to our FAQ</CtaPill>
+          <CtaPill k={k('cta')} href={d.cta.href} color="var(--cream)" textColor="var(--dark-green)" arrowSrc={d.cta.arrowSrc}>{d.cta.label}</CtaPill>
         </div>
       </div>
     </section>

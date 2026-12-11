@@ -1,5 +1,5 @@
 'use client'
-import { CmsLink, Img, List, Text } from '@cms/react'
+import { CmsLink, Img, List, Text, keyScope } from '@cms/react'
 import { ShaderEffect } from '@figma/expressive-components'
 import { CtaPill } from '@/components/CtaPill'
 import {
@@ -8,8 +8,7 @@ import {
   manifest as duotoneManifest,
 } from '../../lib/custom-effects/CodeComponentId_3f7862ae18876d709a335fbfc31bccf8bb7e4408_571'
 import s from './Join.module.css'
-
-const A = '/assets/join'
+import { joinDefaults, type JoinContent } from './defaults'
 
 const crowdShaders = [
   {
@@ -26,29 +25,32 @@ const crowdShaders = [
   },
 ]
 
-const links = [
-  { id: 'partner', label: 'Partner with us' },
-  { id: 'chapter', label: 'Find a chapter' },
-  { id: 'newsletter', label: 'Get the newsletter' },
-]
+export type JoinProps = {
+  /** Key prefix in the CMS. Change it to place a second Join section. */
+  prefix?: string
+  /** Override any in-code default for this placement. */
+  defaults?: Partial<JoinContent>
+}
 
-export function Join() {
+export function Join({ prefix = 'home.join', defaults }: JoinProps) {
+  const k = keyScope(prefix)
+  const d = { ...joinDefaults, ...defaults }
   return (
     <section className={s.section}>
       <div className={s.inner}>
         <h2 className={`h1 ${s.title}`}>
-          <Text k="home.join.titleA" className={s.t1}>Want to support us? </Text>
-          <Text k="home.join.titleB" className={s.t2}>Become an advocate? </Text>
-          <Text k="home.join.titleC" className={s.t3}>Have questions for us? </Text>
+          <Text k={k('titleA')} className={s.t1}>{d.titleA}</Text>
+          <Text k={k('titleB')} className={s.t2}>{d.titleB}</Text>
+          <Text k={k('titleC')} className={s.t3}>{d.titleC}</Text>
         </h2>
         <div className={s.actions}>
           <div className={s.ctas}>
-            <CtaPill k="home.join.ctaJoin" href="#" color="var(--coral)" arrowSrc={`${A}/arrow-coral.svg`}>Join the movement</CtaPill>
-            <CtaPill k="home.join.ctaDonate" href="#" color="var(--cream)" textColor="var(--deep-purple)" arrowSrc={`${A}/arrow-cream.svg`}>Donate</CtaPill>
+            <CtaPill k={k('ctaJoin')} href={d.ctaJoin.href} color="var(--coral)" arrowSrc={d.ctaJoin.arrowSrc}>{d.ctaJoin.label}</CtaPill>
+            <CtaPill k={k('ctaDonate')} href={d.ctaDonate.href} color="var(--cream)" textColor="var(--deep-purple)" arrowSrc={d.ctaDonate.arrowSrc}>{d.ctaDonate.label}</CtaPill>
           </div>
-          <List k="home.join.links" items={links} className={s.links}>
+          <List k={k('links')} items={d.links} className={s.links}>
             {(item) => (
-              <CmsLink k={item.key('link')} href="#" className={s.link}>{item.d.label}</CmsLink>
+              <CmsLink k={item.key('link')} href={item.d.href} className={s.link}>{item.d.label}</CmsLink>
             )}
           </List>
         </div>
@@ -57,7 +59,7 @@ export function Join() {
       <div className={s.crowd}>
         <ShaderEffect className={s.shader} shaders={crowdShaders}>
           <div className={s.crowdInner}>
-            <Img k="home.join.crowd" src={`${A}/crowd.png`} alt="WePlanet supporters holding campaign signs" className={s.crowdImg} />
+            <Img k={k('crowd')} src={d.crowd.src} alt={d.crowd.alt} className={s.crowdImg} />
           </div>
         </ShaderEffect>
       </div>

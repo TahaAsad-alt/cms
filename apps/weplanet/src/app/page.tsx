@@ -30,7 +30,7 @@ export default async function Home() {
         <BigQuestions />
         <Chapters />
         <Conversations />
-        <Ticker cmsKey="home.ticker2" variant="purple" pull="calc(var(--slant) + 29px)" />
+        <Ticker prefix="home.ticker2" variant="purple" pull="calc(var(--slant) + 29px)" />
         <BadIdeas />
         {/* Media -> Vision -> Join must stay adjacent: their slanted tops overlap the section above */}
         <Media />

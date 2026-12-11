@@ -1,41 +1,21 @@
 'use client'
 import { useState } from 'react'
-import { Text, Img, CmsLink, List } from '@cms/react'
+import { Text, Img, CmsLink, List, keyScope } from '@cms/react'
 import { CtaPill } from '@/components/CtaPill'
 import s from './Chapters.module.css'
+import { chaptersDefaults, type ChaptersContent } from './defaults'
 
-type Chapter = {
-  id: string
-  name: string
-  /** position of the dot on the map, in % of the map box */
-  x: number
-  y: number
-  flag?: string
+export type ChaptersProps = {
+  /** Key prefix in the CMS. Change it to place a second Chapters (e.g. "about.chapters"). */
+  prefix?: string
+  /** Override any in-code default for this placement. */
+  defaults?: Partial<ChaptersContent>
 }
 
-const chapters: Chapter[] = [
-  { id: 'alaska', name: 'Alaska', x: 4.55, y: 15.81 },
-  { id: 'canada', name: 'Canada', x: 11.54, y: 21.64 },
-  { id: 'usa', name: 'United States', x: 19.32, y: 32.01 },
-  { id: 'greenland', name: 'Greenland', x: 32.02, y: 10.95 },
-  { id: 'venezuela', name: 'Venezuela', x: 25.82, y: 56.97 },
-  { id: 'colombia', name: 'Colombia', x: 20.51, y: 62.48 },
-  { id: 'ecuador', name: 'Ecuador', x: 19.08, y: 65.39 },
-  { id: 'bolivia', name: 'Bolivia', x: 22.97, y: 71.06 },
-  { id: 'brazil', name: 'Brazil', x: 28.92, y: 73.01 },
-  { id: 'argentina', name: 'Argentina', x: 22.73, y: 98.29 },
-  { id: 'ghana', name: 'Ghana', x: 42.73, y: 48.38 },
-  { id: 'nigeria', name: 'Nigeria', x: 47.26, y: 46.11 },
-  { id: 'kenya', name: 'Kenya', x: 58.85, y: 50.16 },
-  { id: 'south-africa', name: 'South Africa', x: 48.69, y: 72.36 },
-  { id: 'germany', name: 'Germany', x: 50.67, y: 16.46 },
-  { id: 'mongolia', name: 'Mongolia', x: 70.6, y: 26.49 },
-  { id: 'south-korea', name: 'South Korea', x: 80.2, y: 38.33 },
-  { id: 'australia', name: 'Australia', x: 78.69, y: 77.38, flag: '/assets/chapters/flag-au.png' },
-]
-
-export function Chapters() {
-  const [active, setActive] = useState<string>('australia')
+export function Chapters({ prefix = 'home.chapters', defaults }: ChaptersProps) {
+  const k = keyScope(prefix)
+  const content = { ...chaptersDefaults, ...defaults }
+  const [active, setActive] = useState<string>(content.initialActive)
 
   return (
     <section className={s.section}>
@@ -44,14 +24,14 @@ export function Chapters() {
 
       <div className={s.inner}>
         <h2 className={`h1 ${s.title}`}>
-          <Text k="home.chapters.titleA">Our </Text>
-          <Text k="home.chapters.titleB" className={s.green}>chapters</Text>
+          <Text k={k('titleA')}>{content.titleA}</Text>
+          <Text k={k('titleB')} className={s.green}>{content.titleB}</Text>
         </h2>
 
         <div className={s.mapClip}>
           <div className={s.map}>
-            <Img k="home.chapters.map" src="/assets/chapters/world-map.svg" alt="World map" className={s.mapImg} />
-            <List k="home.chapters.dots" items={chapters} className={s.dots}>
+            <Img k={k('map')} src={content.map.src} alt={content.map.alt} className={s.mapImg} />
+            <List k={k('dots')} items={content.chapters} className={s.dots}>
               {(item) => {
                 const d = item.d
                 const open = active === item.id
@@ -73,11 +53,11 @@ export function Chapters() {
                       </div>
                       <CmsLink
                         k={item.key('link')}
-                        href="#"
+                        href={d.href}
                         className={s.tipLink}
                         after={<img src="/assets/chapters/link-arrow.svg" alt="" width={9} height={7} className={s.tipArrow} />}
                       >
-                        See our work
+                        {content.linkLabel}
                       </CmsLink>
                       <img src="/assets/chapters/tooltip-tip.svg" alt="" width={10} height={8} className={s.tip} />
                     </div>
@@ -88,8 +68,8 @@ export function Chapters() {
           </div>
         </div>
 
-        <CtaPill k="home.chapters.cta" href="#" arrowSrc="/assets/chapters/arrow-coral.svg" color="var(--coral)" className={s.cta}>
-          Find Your Chapter
+        <CtaPill k={k('cta')} href={content.cta.href} arrowSrc="/assets/chapters/arrow-coral.svg" color="var(--coral)" className={s.cta}>
+          {content.cta.label}
         </CtaPill>
       </div>
     </section>

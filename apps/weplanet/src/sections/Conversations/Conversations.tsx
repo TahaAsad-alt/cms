@@ -1,5 +1,5 @@
 'use client'
-import { Text, Img, CmsLink, List } from '@cms/react'
+import { Text, Img, CmsLink, List, keyScope } from '@cms/react'
 import { ShaderEffect } from '@figma/expressive-components'
 import {
   setup as duotoneSetup,
@@ -8,8 +8,8 @@ import {
 } from '../../lib/custom-effects/CodeComponentId_3f7862ae18876d709a335fbfc31bccf8bb7e4408_571'
 import { CtaPill } from '@/components/CtaPill'
 import s from './Conversations.module.css'
+import { conversationsDefaults, type ConversationsContent, type RGBA } from './defaults'
 
-type RGBA = { r: number; g: number; b: number; a: number }
 const HIGHLIGHT: RGBA = { r: 1, g: 0.949999988079071, b: 0.8500000238418579, a: 1 }
 const duotone = (shadow: RGBA) => [
   {
@@ -20,48 +20,36 @@ const duotone = (shadow: RGBA) => [
   },
 ]
 
-type TagStyle = 'food' | 'energy' | 'climate'
-
-type Article = {
-  id: string
-  tag: string
-  tagStyle: TagStyle
-  title: string
-  meta: string
-  thumb: string
-  shadow?: RGBA
-  /** colour overlays on the thumbnail */
-  tint?: 'green' | 'warm'
+export type ConversationsProps = {
+  /** Key prefix in the CMS. Change it to place a second Conversations (e.g. "about.conversations"). */
+  prefix?: string
+  /** Override any in-code default for this placement. */
+  defaults?: Partial<ConversationsContent>
 }
 
-const articles: Article[] = [
-  { id: 'genomic', tag: 'Reboot Food', tagStyle: 'food', title: 'New genomic techniques and gene editing', meta: 'Blog · 8 min read', thumb: '/assets/conversations/thumb-1.png', shadow: { r: 0, g: 0.20392157137393951, b: 0.1764705926179886, a: 1 }, tint: 'green' },
-  { id: 'taxonomy', tag: 'Energy Abundance', tagStyle: 'energy', title: 'Nuclear energy and the EU taxonomy', meta: 'Press · 4 min read', thumb: '/assets/conversations/thumb-2.png', shadow: { r: 0.250980406999588, g: 0.13333334028720856, b: 0.3803921639919281, a: 1 } },
-  { id: 'cooking', tag: 'Stop at 2°', tagStyle: 'climate', title: 'Just Stop Cooking: the case for clean cooking', meta: 'Report · 6 min read', thumb: '/assets/conversations/thumb-3.png', tint: 'warm' },
-  { id: 'genomic-2', tag: 'Reboot Food', tagStyle: 'food', title: 'New genomic techniques and gene editing', meta: 'Blog · 6 min read', thumb: '/assets/conversations/thumb-4.png', shadow: { r: 0.42352941632270813, g: 0.35686275362968445, b: 0.6039215922355652, a: 1 }, tint: 'green' },
-]
-
-export function Conversations() {
+export function Conversations({ prefix = 'home.conversations', defaults }: ConversationsProps) {
+  const k = keyScope(prefix)
+  const content = { ...conversationsDefaults, ...defaults }
   return (
     <section className={s.section}>
       <div className={`container ${s.inner}`}>
         <div className={s.intro}>
           <h2 className={`h2 ${s.title}`}>
-            <Text k="home.conversations.titleA">The conversations </Text>
-            <Text k="home.conversations.titleB" className={s.green}>the green movement isn&apos;t having</Text>
+            <Text k={k('titleA')}>{content.titleA}</Text>
+            <Text k={k('titleB')} className={s.green}>{content.titleB}</Text>
           </h2>
-          <Text k="home.conversations.intro" as="p" className={s.lead}>
-            Position papers, reports, press and podcasts. The science behind every campaign, in plain language.
+          <Text k={k('intro')} as="p" className={s.lead}>
+            {content.intro}
           </Text>
         </div>
 
         <div className={s.ctaWrap}>
-          <CtaPill k="home.conversations.cta" href="#" arrowSrc="/assets/conversations/arrow-purple.svg" color="var(--deep-purple)">
-            Explore the library
+          <CtaPill k={k('cta')} href={content.cta.href} arrowSrc="/assets/conversations/arrow-purple.svg" color="var(--deep-purple)">
+            {content.cta.label}
           </CtaPill>
         </div>
 
-        <List k="home.conversations.articles" items={articles} className={s.list}>
+        <List k={k('articles')} items={content.articles} className={s.list}>
           {(item) => {
             const d = item.d
             const thumb = (
@@ -88,7 +76,7 @@ export function Conversations() {
                 </div>
                 <CmsLink
                   k={item.key('link')}
-                  href="#"
+                  href={d.href}
                   className={s.rowLink}
                   aria-label={d.title}
                   before={<img src="/assets/conversations/row-arrow.svg" alt="" width={52} height={52} />}
@@ -100,24 +88,24 @@ export function Conversations() {
 
         <article className={s.featured}>
           <div className={s.featuredMedia}>
-            <Img k="home.conversations.featured.image" src="/assets/conversations/featured.png" alt="Students raising their hands in a classroom" className={s.featuredImg} />
+            <Img k={k('featured.image')} src={content.featured.image.src} alt={content.featured.image.alt} className={s.featuredImg} />
             <div className={s.featuredTint} />
           </div>
           <div className={s.featuredBody}>
             <div className={s.featuredText}>
-              <Text k="home.conversations.featured.tag" className={`${s.tag} ${s.featuredTag}`}>Reboot Food</Text>
+              <Text k={k('featured.tag')} className={`${s.tag} ${s.featuredTag}`}>{content.featured.tag}</Text>
               <div className={s.featuredCopy}>
-                <Text k="home.conversations.featured.title" as="h3" className={s.featuredTitle}>Reprehenderit in voluptae velit esse cillum dolore nulla pariatur.</Text>
-                <Text k="home.conversations.featured.excerpt" as="p" className={s.featuredExcerpt}>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                <Text k={k('featured.title')} as="h3" className={s.featuredTitle}>{content.featured.title}</Text>
+                <Text k={k('featured.excerpt')} as="p" className={s.featuredExcerpt}>
+                  {content.featured.excerpt}
                 </Text>
               </div>
             </div>
             <div className={s.featuredFoot}>
-              <Text k="home.conversations.featured.meta" as="p" className={s.featuredMeta}>Report · 6 min read</Text>
+              <Text k={k('featured.meta')} as="p" className={s.featuredMeta}>{content.featured.meta}</Text>
               <CmsLink
-                k="home.conversations.featured.link"
-                href="#"
+                k={k('featured.link')}
+                href={content.featured.href}
                 className={s.featuredLink}
                 aria-label="Read the featured article"
                 before={

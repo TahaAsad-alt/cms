@@ -1,29 +1,22 @@
 'use client'
-import { CmsLink, Img, List, Text } from '@cms/react'
+import { CmsLink, Img, List, Text, keyScope } from '@cms/react'
 import { useState, type FormEvent } from 'react'
 import s from './Footer.module.css'
+import { footerDefaults, type FooterContent } from './defaults'
 
+/** Decorative (non-CMS) assets. */
 const A = '/assets/footer'
 
-const socials = [
-  { id: 'youtube', name: 'YouTube', icon: `${A}/social-0.svg` },
-  { id: 'linkedin', name: 'LinkedIn', icon: `${A}/social-1.svg` },
-  { id: 'facebook', name: 'Facebook', icon: `${A}/social-2.svg` },
-  { id: 'instagram', name: 'Instagram', icon: `${A}/social-3.svg` },
-  { id: 'x', name: 'X', icon: `${A}/social-4.svg` },
-  { id: 'tiktok', name: 'TikTok', icon: `${A}/social-5.svg` },
-]
+export type FooterProps = {
+  /** Key prefix in the CMS. */
+  prefix?: string
+  /** Override any in-code default for this placement. */
+  defaults?: Partial<FooterContent>
+}
 
-const columns = [
-  { id: 'explore', title: 'Explore', links: ['Missions', 'Campaigns', 'Impact', 'Library'] },
-  { id: 'about', title: 'About', links: ['Who we are', 'Chapters', 'People', 'Work with us'] },
-  { id: 'involved', title: 'Get involved', links: ['Join', 'Donate', 'For foundations'] },
-]
-const toItems = (labels: string[]) => labels.map((label) => ({ id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-'), label }))
-
-const legal = toItems(['Privacy policy', 'Cookie policy', 'Transparency', 'Statutes', 'Press corner'])
-
-export function Footer() {
+export function Footer({ prefix = 'global.footer', defaults }: FooterProps) {
+  const k = keyScope(prefix)
+  const d = { ...footerDefaults, ...defaults }
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
 
@@ -40,17 +33,17 @@ export function Footer() {
             <div className={s.brandText}>
               <a href="/" className={s.logo} aria-label="WePlanet home">
                 <img src={`${A}/logo-mark.svg`} alt="" className={s.logoMark} />
-                <Img k="global.footer.logo" src={`${A}/logo.svg`} alt="WePlanet" className={s.logoImg} />
+                <Img k={k('logo')} src={d.logo.src} alt={d.logo.alt} className={s.logoImg} />
               </a>
-              <Text k="global.footer.tagline" as="p" className={s.tagline}>
-                A global grassroots movement of scientists and citizens campaigning for scalable, science-backed solutions.
+              <Text k={k('tagline')} as="p" className={s.tagline}>
+                {d.tagline}
               </Text>
             </div>
-            <List k="global.footer.socials" items={socials} className={s.socials}>
+            <List k={k('socials')} items={d.socials} className={s.socials}>
               {(item) => (
                 <CmsLink
                   k={item.key('link')}
-                  href="#"
+                  href={item.d.href}
                   aria-label={item.d.name}
                   className={s.social}
                   before={<Img k={item.key('icon')} src={item.d.icon} alt={item.d.name} width={24} height={24} />}
@@ -59,13 +52,13 @@ export function Footer() {
             </List>
           </div>
 
-          <List k="global.footer.columns" items={columns} as="nav" className={s.nav} aria-label="Footer">
+          <List k={k('columns')} items={d.columns} as="nav" className={s.nav} aria-label="Footer">
             {(col) => (
               <div className={s.col}>
                 <Text k={col.key('title')} as="p" className={s.colTitle}>{col.d.title}</Text>
-                <List k={col.key('links')} items={toItems(col.d.links)} className={s.colLinks}>
+                <List k={col.key('links')} items={col.d.links} className={s.colLinks}>
                   {(link) => (
-                    <CmsLink k={link.key('link')} href="#" className={s.navLink}>{link.d.label}</CmsLink>
+                    <CmsLink k={link.key('link')} href={link.d.href} className={s.navLink}>{link.d.label}</CmsLink>
                   )}
                 </List>
               </div>
@@ -74,8 +67,8 @@ export function Footer() {
 
           <div className={s.news}>
             <div className={s.newsText}>
-              <Text k="global.footer.newsletterTitle" as="p" className={s.newsTitle}>Join the movement</Text>
-              <Text k="global.footer.newsletterText" as="p" className={s.newsBody}>Join the optimistic environmentalists the planet needs.</Text>
+              <Text k={k('newsletterTitle')} as="p" className={s.newsTitle}>{d.newsletterTitle}</Text>
+              <Text k={k('newsletterText')} as="p" className={s.newsBody}>{d.newsletterText}</Text>
             </div>
             <form className={s.field} onSubmit={onSubmit} noValidate>
               <label className={s.fieldLabel}>
@@ -89,29 +82,29 @@ export function Footer() {
                   }}
                   aria-label="Your email"
                 />
-                {!email && <Text k="global.footer.newsletterPlaceholder" className={s.placeholder}>Your email</Text>}
+                {!email && <Text k={k('newsletterPlaceholder')} className={s.placeholder}>{d.newsletterPlaceholder}</Text>}
               </label>
               <button type="submit" className={s.submit} aria-label="Subscribe">
                 <img src={`${A}/submit.svg`} alt="" width={40} height={40} />
               </button>
-              {sent && <Text k="global.footer.newsletterThanks" className={s.thanks}>Thanks for joining!</Text>}
+              {sent && <Text k={k('newsletterThanks')} className={s.thanks}>{d.newsletterThanks}</Text>}
             </form>
           </div>
         </div>
 
         <div className={s.legal}>
           <div className={s.legalLinks}>
-            <Text k="global.footer.copyright" className={s.legalItem}>© 2026 WePlanet</Text>
-            <List k="global.footer.legal" items={legal} className={s.legalList}>
+            <Text k={k('copyright')} className={s.legalItem}>{d.copyright}</Text>
+            <List k={k('legal')} items={d.legal} className={s.legalList}>
               {(item) => (
-                <CmsLink k={item.key('link')} href="#" className={s.legalItem}>{item.d.label}</CmsLink>
+                <CmsLink k={item.key('link')} href={item.d.href} className={s.legalItem}>{item.d.label}</CmsLink>
               )}
             </List>
           </div>
           <div className={s.lang}>
-            <CmsLink k="global.footer.langCurrent" href="#" className={s.langActive}>English</CmsLink>
+            <CmsLink k={k('langCurrent')} href={d.langCurrent.href} className={s.langActive}>{d.langCurrent.label}</CmsLink>
             <span className={s.langSep} aria-hidden>/</span>
-            <CmsLink k="global.footer.langOther" href="#" className={s.langOther}>Nederlands</CmsLink>
+            <CmsLink k={k('langOther')} href={d.langOther.href} className={s.langOther}>{d.langOther.label}</CmsLink>
           </div>
         </div>
       </div>
