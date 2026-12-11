@@ -19,7 +19,7 @@ packages/react    React bindings: <CmsProvider>, <Text>, <RichText>, <Img>, <Bg>
 ```bash
 npm install
 cp apps/cms/.env.example apps/cms/.env        # SQLite by default, no setup needed
-npm run seed                                   # admin@example.com / admin12345 + "weplanet" site
+npm run seed                                   # admin@example.com / admin12345 (add SEED_SITE_SLUG=… to also create a site)
 npm run dev                                    # builds the SDK, then CMS :3000 + HTML example :3002
 ```
 

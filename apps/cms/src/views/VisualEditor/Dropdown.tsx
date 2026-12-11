@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useId, useRef, useState } from 'react'
+import { useT } from '../../i18n/client'
 import { Icon, type IconName } from '../../components/admin/icons'
 
 export type DropdownOption = { value: string; label: string; hint?: string; badge?: string }
@@ -28,6 +29,7 @@ export function Dropdown({
   footer?: (close: () => void) => React.ReactNode
   width?: number
 }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const [hi, setHi] = useState(0)
@@ -93,11 +95,11 @@ export function Dropdown({
           {searchable && (
             <div className="ve-dd__search">
               <Icon name="search" size={15} />
-              <input autoFocus placeholder={`Search ${label.toLowerCase()}`} value={q} onChange={(e) => (setQ(e.target.value), setHi(0))} />
+              <input autoFocus placeholder={t('common.search')} value={q} onChange={(e) => (setQ(e.target.value), setHi(0))} />
             </div>
           )}
           <ul role="listbox" id={listId} aria-label={label}>
-            {shown.length === 0 && <li className="ve-dd__empty">No matches</li>}
+            {shown.length === 0 && <li className="ve-dd__empty">{t('common.noMatches')}</li>}
             {shown.map((o, i) => (
               <li
                 key={o.value}
@@ -141,6 +143,7 @@ export function InlinePrompt({
   onSubmit: (v: string) => void
   onCancel: () => void
 }) {
+  const t = useT()
   const [v, setV] = useState(initial)
   return (
     <form
@@ -154,7 +157,7 @@ export function InlinePrompt({
       <button type="submit" className="ve-btn ve-btn--primary">
         {submitLabel}
       </button>
-      <button type="button" className="ve-icon" onClick={onCancel} title="Cancel" aria-label="Cancel">
+      <button type="button" className="ve-icon" onClick={onCancel} title={t('common.cancel')} aria-label={t('common.cancel')}>
         <Icon name="close" size={16} />
       </button>
     </form>

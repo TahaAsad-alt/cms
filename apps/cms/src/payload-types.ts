@@ -124,17 +124,20 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Every page of your sites. Click “Edit visually” to change text and images right on the page.
+ * The pages of your websites you have changed. Click “Edit on the page” to change text and images right where they are.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
   id: number;
+  /**
+   * Only shown here in the CMS, to find the page. Leave it as it is if you like.
+   */
   title?: string | null;
   site: number | Site;
   /**
-   * URL path, e.g. / or /about. "__global" = site-wide content.
+   * Where the page is on the website: / is the home page, /about is www.yoursite.com/about.
    */
   path: string;
   content?:
@@ -151,6 +154,8 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Every website managed with this CMS. Adding one needs no code changes here: open it and follow “Connect this website”.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sites".
  */
@@ -158,11 +163,11 @@ export interface Site {
   id: number;
   name: string;
   /**
-   * Used by the SDK: <CmsProvider site="slug">
+   * Short code the website uses to load its content, e.g. my-site.
    */
   slug: string;
   /**
-   * Base URL the visual editor loads, e.g. http://localhost:3001 or https://www.example.com
+   * The address the editor opens, e.g. https://www.example.com
    */
   previewUrl: string;
   /**
@@ -187,11 +192,16 @@ export interface Site {
   createdAt: string;
 }
 /**
+ * Every image you can use on your websites. Upload here or straight from the page editor.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
+  /**
+   * Read aloud to blind visitors and used by Google. e.g. “Volunteers planting trees in a park”.
+   */
   alt?: string | null;
   site?: (number | null) | Site;
   prefix?: string | null;
@@ -235,7 +245,7 @@ export interface Media {
   };
 }
 /**
- * People who can sign in. New members get an email to set their own password (when email is configured).
+ * People who can sign in. Use “Invite someone” to add a person: they get an email to choose their own password.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
@@ -244,11 +254,11 @@ export interface User {
   id: number;
   name?: string | null;
   /**
-   * Owners can add and remove editors for their own sites. Only admins can change site connection settings.
+   * Owners can add and remove people on their own websites. Only admins can change website settings.
    */
   role: 'admin' | 'owner' | 'editor';
   /**
-   * Sites this person can edit. Admins can edit every site.
+   * The websites this person can edit. Admins can edit every website.
    */
   sites?: (number | Site)[] | null;
   updatedAt: string;

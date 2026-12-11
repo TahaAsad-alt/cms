@@ -1,6 +1,6 @@
 {
   "name": "@cms/react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "React / Next.js bindings for the CMS",
   "type": "module",
   "files": [

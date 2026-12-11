@@ -77,9 +77,25 @@ export type SiteToEditorMessage =
   | { source: 'cms-site'; type: 'navigate'; path: string }
   | { source: 'cms-site'; type: 'history'; action: 'undo' | 'redo' }
 
+/**
+ * Words the on-page overlay shows, in the editor's language. Optional: the overlay has English
+ * defaults, so older CMS versions and sites keep working.
+ */
+export type OverlayStrings = {
+  item?: string
+  moveUp?: string
+  moveDown?: string
+  duplicate?: string
+  remove?: string
+  /** content type names: text, richText, image, link, list */
+  types?: Partial<Record<ContentType, string>>
+  /** plain names for common field keys, e.g. { cta: 'Button', titleA: 'Title (part 1)' } */
+  fields?: Record<string, string>
+}
+
 /** Messages parent (CMS visual editor) -> iframe (site) */
 export type EditorToSiteMessage =
-  | { source: 'cms-editor'; type: 'init'; content: ContentMap }
+  | { source: 'cms-editor'; type: 'init'; content: ContentMap; ui?: OverlayStrings }
   | { source: 'cms-editor'; type: 'content'; content: ContentMap }
   | { source: 'cms-editor'; type: 'patch'; patch: ContentPatch }
   | { source: 'cms-editor'; type: 'focus'; key: string }

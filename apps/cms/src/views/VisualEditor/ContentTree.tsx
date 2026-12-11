@@ -2,6 +2,8 @@
 import { isGlobalKey, type ContentMap, type ContentType, type ContentValue, type DiscoveredEntry } from '@cms/protocol'
 import React, { useMemo, useState } from 'react'
 import { Icon } from '../../components/admin/icons'
+import type { T } from '../../i18n'
+import { useT } from '../../i18n/client'
 
 /**
  * The "Page content" outline: every editable element on the page as a tree that mirrors the page,
@@ -18,22 +20,70 @@ type Node = {
   isItem?: boolean // a child of a list
 }
 
-const NICE: Record<string, string> = {
-  cta: 'Button',
-  num: 'Number',
-  img: 'Image',
-  bg: 'Background',
-  nav: 'Navigation',
-  href: 'Link',
-  body: 'Body text',
-  lead: 'Intro',
-  meta: 'Details',
+/** Common field names from code keys, in plain words per dashboard language. Unknown names are humanized. */
+const WORDS: Record<string, [string, string, string]> = {
+  title: ['Title', 'Título', 'Titel'],
+  titleA: ['Title (part 1)', 'Título (parte 1)', 'Titel (deel 1)'],
+  titleB: ['Title (part 2)', 'Título (parte 2)', 'Titel (deel 2)'],
+  subtitle: ['Subtitle', 'Subtítulo', 'Ondertitel'],
+  heading: ['Heading', 'Encabezado', 'Kop'],
+  eyebrow: ['Small heading', 'Antetítulo', 'Bovenkop'],
+  body: ['Body text', 'Texto', 'Tekst'],
+  text: ['Text', 'Texto', 'Tekst'],
+  lead: ['Intro', 'Introducción', 'Intro'],
+  intro: ['Intro', 'Introducción', 'Intro'],
+  description: ['Description', 'Descripción', 'Beschrijving'],
+  cta: ['Button', 'Botón', 'Knop'],
+  button: ['Button', 'Botón', 'Knop'],
+  link: ['Link', 'Enlace', 'Link'],
+  links: ['Links', 'Enlaces', 'Links'],
+  href: ['Link', 'Enlace', 'Link'],
+  label: ['Label', 'Etiqueta', 'Label'],
+  tag: ['Label', 'Etiqueta', 'Label'],
+  image: ['Image', 'Imagen', 'Afbeelding'],
+  img: ['Image', 'Imagen', 'Afbeelding'],
+  photo: ['Photo', 'Foto', 'Foto'],
+  background: ['Background image', 'Imagen de fondo', 'Achtergrondafbeelding'],
+  bg: ['Background image', 'Imagen de fondo', 'Achtergrondafbeelding'],
+  logo: ['Logo', 'Logo', 'Logo'],
+  logos: ['Logos', 'Logos', 'Logo’s'],
+  icon: ['Icon', 'Icono', 'Icoon'],
+  caption: ['Caption', 'Pie de foto', 'Bijschrift'],
+  number: ['Number', 'Número', 'Getal'],
+  num: ['Number', 'Número', 'Getal'],
+  name: ['Name', 'Nombre', 'Naam'],
+  meta: ['Details', 'Detalles', 'Details'],
+  date: ['Date', 'Fecha', 'Datum'],
+  author: ['Author', 'Autor', 'Auteur'],
+  quote: ['Quote', 'Cita', 'Citaat'],
+  items: ['Items', 'Elementos', 'Onderdelen'],
+  cards: ['Cards', 'Tarjetas', 'Kaarten'],
+  articles: ['Articles', 'Artículos', 'Artikelen'],
+  episodes: ['Episodes', 'Episodios', 'Afleveringen'],
+  platforms: ['Platforms', 'Plataformas', 'Platformen'],
+  nav: ['Navigation', 'Navegación', 'Navigatie'],
+  menu: ['Menu', 'Menú', 'Menu'],
+  socials: ['Social media', 'Redes sociales', 'Sociale media'],
+  map: ['Map', 'Mapa', 'Kaart'],
+  email: ['Email', 'Correo', 'E-mail'],
+  phone: ['Phone', 'Teléfono', 'Telefoon'],
+  address: ['Address', 'Dirección', 'Adres'],
+  copyright: ['Copyright', 'Copyright', 'Copyright'],
+  header: ['Header', 'Cabecera', 'Header'],
+  footer: ['Footer', 'Pie de página', 'Footer'],
+  hero: ['Hero (top of the page)', 'Portada (parte superior)', 'Hero (bovenaan de pagina)'],
 }
+const LANG_INDEX: Record<string, number> = { en: 0, es: 1, nl: 2 }
 
-/** `titleA` → "Title A", `film_thumb` → "Film thumb", `cta` → "Button" */
-export function humanizeSeg(seg: string): string {
+/** All known field names in one language (sent to the on-page overlay for its hover labels). */
+export const fieldWords = (lang = 'en'): Record<string, string> =>
+  Object.fromEntries(Object.entries(WORDS).map(([k, w]) => [k, w[LANG_INDEX[lang] ?? 0]]))
+
+/** `titleA` → "Title (part 1)", `film_thumb` → "Film thumb", `cta` → "Button" (in the given language) */
+export function humanizeSeg(seg: string, lang = 'en'): string {
   const s = seg.replace(/\[(\d+)\]/g, ' $1')
-  if (NICE[s]) return NICE[s]
+  const w = WORDS[s]
+  if (w) return w[LANG_INDEX[lang] ?? 0]
   const words = s
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/[-_]+/g, ' ')
@@ -41,7 +91,7 @@ export function humanizeSeg(seg: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-export function previewValue(v?: ContentValue): string {
+export function previewValue(v?: ContentValue, t?: T): string {
   if (!v) return ''
   switch (v.type) {
     case 'text':
@@ -53,11 +103,10 @@ export function previewValue(v?: ContentValue): string {
     case 'image':
       return v.alt || v.src.split('/').pop() || ''
     case 'list':
-      return `${v.items.length} item${v.items.length === 1 ? '' : 's'}`
+      return t ? (v.items.length === 1 ? t('tree.item') : t('tree.items', { n: v.items.length })) : `${v.items.length} items`
   }
 }
 
-const TYPE_LABEL: Record<ContentType, string> = { text: 'Text', richText: 'Rich text', image: 'Image', link: 'Link', list: 'List' }
 
 /** Field names that make a good title for a list item, best first. */
 /** Friendly names per key prefix, set on the Site (`home.badideas` → "Bad Ideas podcast"). */
@@ -100,7 +149,7 @@ function buildTree(entries: DiscoveredEntry[]) {
 const leaves = (n: Node): DiscoveredEntry[] => [...(n.entry ? [n.entry] : []), ...[...n.children.values()].flatMap(leaves)]
 
 /** Resolve the human path of a key, e.g. "Champions › Cards › “Genes…” › Title". */
-export function describeKey(key: string, entries: DiscoveredEntry[], content: ContentMap, names: Names = {}): string[] {
+export function describeKey(key: string, entries: DiscoveredEntry[], content: ContentMap, names: Names = {}, lang = 'en'): string[] {
   const tree = buildTree(entries)
   const all = key.split('.')
   const out: string[] = []
@@ -109,15 +158,15 @@ export function describeKey(key: string, entries: DiscoveredEntry[], content: Co
     const seg = all[d]
     node = node?.children.get(d === 1 ? `${all[0]}.${seg}` : seg)
     if (!node) {
-      out.push(humanizeSeg(seg))
+      out.push(humanizeSeg(seg, lang))
       continue
     }
-    out.push(node.isItem ? itemTitle(node, content) : names[node.id] ?? humanizeSeg(seg))
+    out.push(node.isItem ? itemTitle(node, content, lang) : names[node.id] ?? humanizeSeg(seg, lang))
   }
   return out
 }
 
-function itemTitle(n: Node, content: ContentMap) {
+function itemTitle(n: Node, content: ContentMap, lang = 'en') {
   const text = (f: string) => {
     const c = n.children.get(f)?.entry
     const v = c ? content[c.key] ?? c.value : undefined
@@ -132,7 +181,7 @@ function itemTitle(n: Node, content: ContentMap) {
     const t = previewValue(v)
     if (t && v?.type !== 'image' && v?.type !== 'list') return t.length > 42 ? t.slice(0, 40) + '…' : t
   }
-  return humanizeSeg(n.seg)
+  return humanizeSeg(n.seg, lang)
 }
 
 function sortedChildren(n: Node, content: ContentMap): Node[] {
@@ -157,6 +206,8 @@ export function ContentTree({
   onFocus: (key: string) => void
   names?: Names
 }) {
+  const t = useT()
+  const lang = t.lang
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<Set<string>>(() => new Set())
   const tree = useMemo(() => buildTree(entries), [entries])
@@ -165,7 +216,7 @@ export function ContentTree({
   const sectionName = (key: string) => names[key.split('.').slice(0, 2).join('.')] ?? ''
 
   const matches = (e: DiscoveredEntry) =>
-    !query || `${e.key} ${e.label ?? ''} ${sectionName(e.key)} ${previewValue(content[e.key] ?? e.value)}`.toLowerCase().includes(query)
+    !query || `${e.key} ${e.label ?? ''} ${sectionName(e.key)} ${humanizeSeg(e.key.split('.').pop() ?? '', lang)} ${previewValue(content[e.key] ?? e.value)}`.toLowerCase().includes(query)
   const visible = (n: Node): boolean => (n.entry ? matches(n.entry) : false) || [...n.children.values()].some(visible)
   const isOpen = (id: string) => !!query || open.has(id)
   const toggle = (id: string) =>
@@ -193,20 +244,20 @@ export function ContentTree({
       const v = content[e.key] ?? e.value
       return (
         <button key={n.id} type="button" className="ct-field" style={{ '--d': depth } as React.CSSProperties} onClick={() => onFocus(e.key)} title={e.key}>
-          <span className={`ve-badge ve-badge--${e.type}`}>{TYPE_LABEL[e.type]}</span>
+          <span className={`ve-badge ve-badge--${e.type}`}>{t(`type.${e.type}`)}</span>
           <span className="ct-field-text">
-            <span className="ct-field-name">{e.label ?? humanizeSeg(n.seg)}</span>
-            <span className="ct-field-value">{previewValue(v) || '—'}</span>
+            <span className="ct-field-name">{e.label ?? humanizeSeg(n.seg, lang)}</span>
+            <span className="ct-field-value">{previewValue(v, t) || '—'}</span>
           </span>
-          {content[e.key] && <span className="ve-dot" title="Changed" />}
+          {content[e.key] && <span className="ve-dot" title={t('tree.changed')} />}
         </button>
       )
     }
 
     // ---------- branch: section / group / list / list item
     const kind = depth === 0 ? 'section' : e?.type === 'list' ? 'list' : n.isItem ? 'item' : 'group'
-    const title = n.isItem ? itemTitle(n, content) : names[n.id] ?? e?.label ?? humanizeSeg(n.seg)
-    const count = e?.type === 'list' ? previewValue(content[e.key] ?? e.value) : `${leaves(n).length}`
+    const title = n.isItem ? itemTitle(n, content, lang) : names[n.id] ?? e?.label ?? humanizeSeg(n.seg, lang)
+    const count = e?.type === 'list' ? previewValue(content[e.key] ?? e.value, t) : `${leaves(n).length}`
     const index = n.isItem ? sortedChildrenIndex(n) : undefined
     return (
       <div key={n.id} className={`ct-node ct-node--${kind}`}>
@@ -218,13 +269,13 @@ export function ContentTree({
             {index !== undefined && <span className="ct-index">{index}</span>}
             <span className="ct-title">{title}</span>
             {kind === 'section' && isGlobalKey(n.id + '.') && (
-              <span className="ct-tag" title="Shared by every page">Site-wide</span>
+              <span className="ct-tag" title={t('tree.siteWideTip')}>{t('ve.siteWide')}</span>
             )}
-            {kind === 'list' && <span className="ct-tag ct-tag--list">List</span>}
+            {kind === 'list' && <span className="ct-tag ct-tag--list">{t('type.list')}</span>}
             <span className="ct-count">{count}</span>
-            {changed && <span className="ve-dot" title="Has changes" />}
+            {changed && <span className="ve-dot" title={t('tree.hasChanges')} />}
           </button>
-          <button type="button" className="ct-locate" title="Show on page" aria-label={`Show ${title} on the page`} onClick={() => onFocus(e?.key ?? leaves(n)[0].key)}>
+          <button type="button" className="ct-locate" title={t('tree.showOnPage')} aria-label={`${t('tree.showOnPage')}: ${title}`} onClick={() => onFocus(e?.key ?? leaves(n)[0].key)}>
             <Icon name="search" size={13} />
           </button>
         </div>
@@ -244,25 +295,24 @@ export function ContentTree({
 
   return (
     <div className="ve-section">
-      <h3 className="ve-title">Page content</h3>
+      <h3 className="ve-title">{t('tree.title')}</h3>
       <p className="ve-hint">
-        Everything editable on this page, in page order. Click an item to jump to it, or click it on the page. {entries.length} elements ·{' '}
-        {edited} changed.
+        {t('tree.hint')} <b>{t('tree.count', { n: entries.length, c: edited })}</b>
       </p>
-      <input className="ve-search" placeholder="Search content…" value={q} onChange={(ev) => setQ(ev.target.value)} />
-      {entries.length === 0 && <p className="ve-hint">Waiting for the site… make sure it uses the CMS SDK and allows being framed.</p>}
+      <input className="ve-search" placeholder={t('tree.search')} value={q} onChange={(ev) => setQ(ev.target.value)} />
+      {entries.length === 0 && <p className="ve-hint">{t('tree.waiting')}</p>}
       {entries.length > 0 && (
         <div className="ct-tools">
           <button type="button" className="ve-link" onClick={() => setOpen(new Set(allIds()))}>
-            Expand all
+            {t('tree.expandAll')}
           </button>
           <button type="button" className="ve-link" onClick={() => setOpen(new Set())}>
-            Collapse all
+            {t('tree.collapseAll')}
           </button>
         </div>
       )}
       <div className="ct-tree">{sections.map((s) => renderNode(s, 0))}</div>
-      {query && !sections.length && <p className="ve-hint">Nothing matches “{q}”.</p>}
+      {query && !sections.length && <p className="ve-hint">{t('tree.noResults', { q })}</p>}
     </div>
   )
 }

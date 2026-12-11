@@ -2,6 +2,9 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { en } from '@payloadcms/translations/languages/en'
+import { es } from '@payloadcms/translations/languages/es'
+import { nl } from '@payloadcms/translations/languages/nl'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
@@ -15,6 +18,7 @@ import { Registries } from './collections/Registries'
 import { Sites } from './collections/Sites'
 import { Users } from './collections/Users'
 import { contentEndpoint } from './endpoints/content'
+import { emailStatusEndpoint, inviteEndpoint, resendInviteEndpoint } from './endpoints/invite'
 import { registryGet, registryPost } from './endpoints/registry'
 import { brand } from './lib/brand'
 
@@ -90,12 +94,14 @@ export default buildConfig({
       graphics: { Logo: '/components/admin/Brand#BrandLogo', Icon: '/components/admin/Brand#BrandIcon' },
       views: {
         dashboard: { Component: '/components/admin/Dashboard#CmsDashboard' },
-        visualEditor: { Component: '/views/VisualEditor/index#VisualEditorView', path: '/visual-editor', meta: { title: 'Visual editor' } },
+        visualEditor: { Component: '/views/VisualEditor/index#VisualEditorView', path: '/visual-editor', meta: { title: 'Editor' } },
       },
     },
   },
+  // Dashboard languages: each person picks theirs in the sidebar (or My account). English is the fallback.
+  i18n: { supportedLanguages: { en, es, nl }, fallbackLanguage: 'en' },
   collections: [Pages, Media, Sites, Users, Registries],
-  endpoints: [contentEndpoint, registryGet, registryPost],
+  endpoints: [contentEndpoint, registryGet, registryPost, inviteEndpoint, resendInviteEndpoint, emailStatusEndpoint],
   editor: lexicalEditor(),
   email,
   secret: process.env.PAYLOAD_SECRET || '',

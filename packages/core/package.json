@@ -1,6 +1,6 @@
 {
   "name": "@cms/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-agnostic CMS SDK: content client, DOM binding and visual-editor overlay",
   "type": "module",
   "files": [

@@ -5,7 +5,7 @@
  * DATABASE_URL points at (e.g. Neon). Idempotent: existing records are left alone.
  *
  *   DATABASE_URL       target Postgres
- *   IMPORT_SITE        slug to copy (default: weplanet)
+ *   IMPORT_SITE        slug of the website to copy (required)
  *   SITE_URL           public URL of that site in production (preview + revalidate webhook)
  *   REVALIDATE_SECRET  shared secret for the site's revalidate webhook
  *   ADMIN_EMAIL        first admin of the new database (default: admin@example.com)
@@ -21,7 +21,8 @@ const need = (name: string) => {
   return v
 }
 
-const slug = process.env.IMPORT_SITE || 'weplanet'
+const slug = process.env.IMPORT_SITE
+if (!slug) throw new Error('Set IMPORT_SITE to the slug of the website to copy')
 const siteUrl = need('SITE_URL').replace(/\/$/, '')
 const adminEmail = process.env.ADMIN_EMAIL || 'admin@example.com'
 const adminPassword = need('ADMIN_PASSWORD')

@@ -15,6 +15,7 @@ import {
   sanitizeHtml,
   type ContentPatch,
   type ContentType,
+  type OverlayStrings,
   type ContentValue,
   type EditorToSiteMessage,
   type ListValue,
@@ -86,13 +87,37 @@ export function startEditor(opts: EditorOptions): () => void {
   let barItem: HTMLElement | null = null
   let initialized = false
 
+  // words shown on the page; the editor sends them in its language with 'init'
+  let ui: OverlayStrings = {}
+  const TYPE_DEFAULT: Record<string, string> = { text: 'Text', richText: 'Formatted text', image: 'Image', link: 'Link', list: 'List' }
+  const fieldName = (seg: string) => {
+    if (ui.fields?.[seg]) return ui.fields[seg]
+    const w = seg.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[-_]+/g, ' ').trim()
+    return w.charAt(0).toUpperCase() + w.slice(1)
+  }
+  /** Hover label: "Image · Background", or the site's own data-cms-label */
   const labelFor = (el: HTMLElement) => {
     const explicit = el.getAttribute(ATTR.label)
     if (explicit) return explicit
     const key = el.getAttribute(ATTR.key) ?? el.getAttribute(ATTR.list) ?? ''
     const type = el.getAttribute(ATTR.type) ?? 'list'
     const last = key.split('.').slice(-1)[0]
-    return `${type} · ${last}`
+    return `${ui.types?.[type as ContentType] ?? TYPE_DEFAULT[type] ?? type} · ${fieldName(last)}`
+  }
+  const applyUiStrings = () => {
+    const set = (sel: string, text?: string, attrsOnly = false) => {
+      if (!text) return
+      const node = shadow.querySelector<HTMLElement>(sel)
+      if (!node) return
+      if (!attrsOnly) node.textContent = text
+      else (node.title = text), node.setAttribute('aria-label', text)
+    }
+    set('.bar .lbl', ui.item)
+    set('[data-act="up"]', ui.moveUp, true)
+    set('[data-act="down"]', ui.moveDown, true)
+    set('[data-act="dup"]', ui.duplicate, true)
+    set('[data-act="dup"] span', ui.duplicate)
+    set('[data-act="del"]', ui.remove, true)
   }
 
   const place = (box: HTMLElement, tag: HTMLElement, el: HTMLElement | null) => {
@@ -334,6 +359,10 @@ export function startEditor(opts: EditorOptions): () => void {
       case 'init':
         initialized = true
         parentOrigin = e.origin
+        if (msg.ui) {
+          ui = msg.ui
+          applyUiStrings()
+        }
         store.set(msg.content)
         setTimeout(announce, 50)
         break

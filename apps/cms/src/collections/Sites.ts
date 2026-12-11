@@ -1,10 +1,23 @@
 import type { CollectionConfig } from 'payload'
+import { L } from '../i18n'
 import { adminOnly, isAdmin, userSiteIds } from '../lib/access'
 
 /** A website that uses the CMS. Nothing about a site's design lives here — only connection settings. */
 export const Sites: CollectionConfig = {
   slug: 'sites',
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'slug', 'previewUrl'], group: 'Settings', hidden: ({ user }) => (user as { role?: string } | null)?.role !== 'admin' },
+  labels: { singular: L('Website', 'Sitio web', 'Website'), plural: L('Websites', 'Sitios web', 'Websites') },
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'slug', 'previewUrl'],
+    group: L('Settings', 'Ajustes', 'Instellingen'),
+    hideAPIURL: true,
+    description: L(
+      'Every website managed with this CMS. Adding one needs no code changes here: open it and follow “Connect this website”.',
+      'Todos los sitios gestionados con este CMS. Añadir uno no requiere cambios aquí: ábrelo y sigue «Conectar este sitio web».',
+      'Alle websites die met dit CMS worden beheerd. Een website toevoegen vraagt hier geen codewijziging: open hem en volg “Deze website koppelen”.',
+    ),
+    hidden: ({ user }) => (user as { role?: string } | null)?.role !== 'admin',
+  },
   access: {
     read: ({ req }) => (isAdmin(req) ? true : req.user ? { id: { in: userSiteIds(req) } } : false),
     create: adminOnly,
@@ -12,20 +25,27 @@ export const Sites: CollectionConfig = {
     delete: adminOnly,
   },
   fields: [
-    { name: 'name', type: 'text', required: true },
+    { name: 'name', type: 'text', required: true, label: L('Name', 'Nombre', 'Naam') },
+    {
+      name: 'connect',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: '/components/admin/ConnectSite#ConnectSite' } },
+    },
     {
       name: 'slug',
       type: 'text',
       required: true,
       unique: true,
       index: true,
-      admin: { description: 'Used by the SDK: <CmsProvider site="slug">' },
+      label: L('Site ID', 'ID del sitio', 'Site-ID'),
+      admin: { description: L('Short code the website uses to load its content, e.g. my-site.', 'Código corto con el que el sitio carga su contenido, p. ej. mi-sitio.', 'Korte code waarmee de website zijn inhoud laadt, bijv. mijn-site.') },
     },
     {
       name: 'previewUrl',
       type: 'text',
       required: true,
-      admin: { description: 'Base URL the visual editor loads, e.g. http://localhost:3001 or https://www.example.com' },
+      label: L('Website address', 'Dirección del sitio', 'Adres van de website'),
+      admin: { description: L('The address the editor opens, e.g. https://www.example.com', 'La dirección que abre el editor, p. ej. https://www.ejemplo.com', 'Het adres dat de editor opent, bijv. https://www.voorbeeld.nl') },
     },
     {
       name: 'sectionNames',
@@ -48,7 +68,7 @@ export const Sites: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: 'Publishing webhook',
+      label: L('Publishing webhook', 'Webhook de publicación', 'Publicatie-webhook'),
       fields: [
         {
           name: 'revalidateUrl',

@@ -95,6 +95,18 @@ export const icons = {
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
     </svg>
   ),
+  mail: ({ size }: P) => (
+    <svg {...base(size)}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  ),
+  copy: ({ size }: P) => (
+    <svg {...base(size)}>
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+    </svg>
+  ),
   arrow: ({ size }: P) => (
     <svg {...base(size)}>
       <path d="M5 12h14M13 5l7 7-7 7" />

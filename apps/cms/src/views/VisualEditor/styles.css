@@ -25,7 +25,8 @@
 .ve-panel{overflow:auto;background:var(--theme-elevation-0,#fff);border-left:1px solid var(--theme-elevation-150,#ddd)}
 .ve-section{padding:16px}
 .ve-panel-head{margin-bottom:8px}
-.ve-title{margin:0 0 4px;font-size:16px;text-transform:capitalize}
+.ve-title{margin:0 0 4px;font-size:16px}
+.ve-title::first-letter{text-transform:uppercase}
 .ve-key{display:block;font-size:11px;color:var(--theme-elevation-500,#888);margin-bottom:14px;word-break:break-all}
 .ve-hint{font-size:12px;color:var(--theme-elevation-600,#666);line-height:1.5}
 .ve-link{all:unset;cursor:pointer;color:#6d4aff;font-size:13px;font-weight:600}

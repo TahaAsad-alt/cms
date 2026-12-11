@@ -1,4 +1,5 @@
 import type { Access, CollectionConfig, Where } from 'payload'
+import { L } from '../i18n'
 import { brand } from '../lib/brand'
 import { canManageTeam, idsOf, isAdmin, isOwner, userSiteIds } from '../lib/access'
 
@@ -13,12 +14,17 @@ const teamScope = (req: Parameters<Access>[0]['req']): Where | boolean => {
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  labels: { singular: 'Team member', plural: 'Team' },
+  labels: { singular: L('Team member', 'Miembro del equipo', 'Teamlid'), plural: L('Team', 'Equipo', 'Team') },
   admin: {
     useAsTitle: 'email',
     defaultColumns: ['name', 'email', 'role', 'sites'],
     group: 'Settings',
-    description: 'People who can sign in. New members get an email to set their own password (when email is configured).',
+    description: L(
+      'People who can sign in. Use “Invite someone” to add a person: they get an email to choose their own password.',
+      'Personas que pueden entrar. Usa «Invitar a alguien» para añadir a una persona: recibirá un correo para elegir su contraseña.',
+      'Mensen die kunnen inloggen. Gebruik “Iemand uitnodigen” om iemand toe te voegen: diegene krijgt een e-mail om zelf een wachtwoord te kiezen.',
+    ),
+    components: { beforeListTable: ['/components/admin/InviteMember#InviteMember'] },
     hidden: ({ user }) => !user || (user as { role?: string }).role === 'editor',
   },
   auth: {
@@ -81,21 +87,31 @@ export const Users: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'name', type: 'text' },
+    {
+      name: 'resendInvite',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: '/components/admin/InviteMember#ResendInvite' } },
+    },
+    { name: 'name', type: 'text', label: L('Name', 'Nombre', 'Naam') },
     {
       name: 'role',
       type: 'select',
       required: true,
       defaultValue: 'editor',
       saveToJWT: true,
+      label: L('Role', 'Rol', 'Rol'),
       options: [
-        { label: 'Admin: agency (all sites and settings)', value: 'admin' },
-        { label: 'Owner: client lead (their sites and team)', value: 'owner' },
-        { label: 'Editor: edits content on assigned sites', value: 'editor' },
+        { label: L('Admin: everything, including website settings', 'Administrador: todo, incluida la configuración de los sitios', 'Beheerder: alles, ook de website-instellingen'), value: 'admin' },
+        { label: L('Owner: edits their websites and manages the team', 'Propietario: edita sus sitios y gestiona el equipo', 'Eigenaar: bewerkt de eigen websites en beheert het team'), value: 'owner' },
+        { label: L('Editor: changes text and images', 'Editor: cambia textos e imágenes', 'Redacteur: wijzigt teksten en afbeeldingen'), value: 'editor' },
       ],
       access: { update: ({ req }) => canManageTeam(req), create: ({ req }) => canManageTeam(req) },
       admin: {
-        description: 'Owners can add and remove editors for their own sites. Only admins can change site connection settings.',
+        description: L(
+          'Owners can add and remove people on their own websites. Only admins can change website settings.',
+          'Los propietarios pueden añadir y quitar personas en sus sitios. Solo los administradores cambian la configuración.',
+          'Eigenaren kunnen mensen toevoegen en verwijderen op hun eigen websites. Alleen beheerders wijzigen de instellingen.',
+        ),
       },
     },
     {
@@ -105,7 +121,15 @@ export const Users: CollectionConfig = {
       hasMany: true,
       saveToJWT: true,
       filterOptions: ({ req }) => (isAdmin(req) ? true : { id: { in: userSiteIds(req) } }),
-      admin: { description: 'Sites this person can edit. Admins can edit every site.' },
+      label: L('Websites', 'Sitios web', 'Websites'),
+      admin: {
+        allowCreate: false,
+        description: L(
+          'The websites this person can edit. Admins can edit every website.',
+          'Los sitios web que esta persona puede editar. Los administradores pueden editarlos todos.',
+          'De websites die deze persoon kan bewerken. Beheerders kunnen alle websites bewerken.',
+        ),
+      },
       access: { update: ({ req }) => canManageTeam(req), create: ({ req }) => canManageTeam(req) },
     },
   ],
