@@ -118,6 +118,14 @@ export function describeKey(key: string, entries: DiscoveredEntry[], content: Co
 }
 
 function itemTitle(n: Node, content: ContentMap) {
+  const text = (f: string) => {
+    const c = n.children.get(f)?.entry
+    const v = c ? content[c.key] ?? c.value : undefined
+    return v?.type === 'text' ? v.value.trim() : ''
+  }
+  // headings split over two keys (titleA + titleB) read as one title
+  const split = [text('titleA'), text('titleB')].filter(Boolean).join(' ')
+  if (split) return split.length > 42 ? split.slice(0, 40) + '…' : split
   for (const f of TITLE_FIELDS) {
     const c = n.children.get(f)
     const v = c?.entry ? content[c.entry.key] ?? c.entry.value : undefined
