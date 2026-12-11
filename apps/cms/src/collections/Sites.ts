@@ -28,6 +28,25 @@ export const Sites: CollectionConfig = {
       admin: { description: 'Base URL the visual editor loads, e.g. http://localhost:3001 or https://www.example.com' },
     },
     {
+      name: 'sectionNames',
+      label: 'Section names',
+      type: 'array',
+      admin: {
+        initCollapsed: true,
+        description:
+          'Optional friendly names for the visual editor\'s content tree. Key is a content key prefix, e.g. home.badideas or global.footer.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'key', type: 'text', required: true, admin: { width: '50%', placeholder: 'home.badideas' } },
+            { name: 'name', type: 'text', required: true, admin: { width: '50%', placeholder: 'Bad Ideas podcast' } },
+          ],
+        },
+      ],
+    },
+    {
       type: 'collapsible',
       label: 'Publishing webhook',
       fields: [

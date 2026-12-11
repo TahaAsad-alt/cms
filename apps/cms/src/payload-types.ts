@@ -166,6 +166,16 @@ export interface Site {
    */
   previewUrl: string;
   /**
+   * Optional friendly names for the visual editor's content tree. Key is a content key prefix, e.g. home.badideas or global.footer.
+   */
+  sectionNames?:
+    | {
+        key: string;
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Called (POST) after publishing so the site refreshes. e.g. https://site.com/api/cms-revalidate
    */
   revalidateUrl?: string | null;
@@ -443,6 +453,13 @@ export interface SitesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   previewUrl?: T;
+  sectionNames?:
+    | T
+    | {
+        key?: T;
+        name?: T;
+        id?: T;
+      };
   revalidateUrl?: T;
   revalidateSecret?: T;
   updatedAt?: T;

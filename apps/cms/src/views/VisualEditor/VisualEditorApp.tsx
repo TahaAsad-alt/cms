@@ -18,11 +18,12 @@ import {
 } from '@cms/protocol'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../../components/admin/icons'
+import { ContentTree, describeKey, humanizeSeg } from './ContentTree'
 import { Dropdown, InlinePrompt } from './Dropdown'
 import { imageFromMedia, MediaLibrary, type MediaDoc } from './MediaLibrary'
 import './styles.css'
 
-export type SiteOption = { id: string | number; name: string; slug: string; previewUrl: string }
+export type SiteOption = { id: string | number; name: string; slug: string; previewUrl: string; sectionNames?: Record<string, string> }
 type PageDoc = { id: string | number; path: string; title?: string; content?: ContentMap; _status?: 'draft' | 'published' }
 type Selection = { key: string; valueType: ContentType; value?: ContentValue; label?: string; parents?: { key: string; valueType: ContentType; label?: string }[] }
 type Status = 'loading' | 'saved' | 'dirty' | 'saving' | 'error'
@@ -542,7 +543,18 @@ export function VisualEditorApp({ sites, initialSiteId, initialPath }: { sites: 
                 <Icon name="back" size={14} /> All content
               </button>
             </div>
-            <h3 className="ve-title">{selection.label ?? humanize(selection.key)}</h3>
+            <nav className="ct-crumbs" aria-label="Where this is on the page">
+              <span className="ct-crumb-scope">{isGlobalKey(selection.key) ? 'Site-wide' : 'This page'}</span>
+              {describeKey(selection.key, entries, content, site?.sectionNames)
+                .slice(0, -1)
+                .map((c, i) => (
+                  <React.Fragment key={i}>
+                    <Icon name="chevronRight" size={11} />
+                    <span>{c}</span>
+                  </React.Fragment>
+                ))}
+            </nav>
+            <h3 className="ve-title">{selection.label ?? humanizeSeg(selection.key.split('.').pop() ?? '')}</h3>
             <code className="ve-key">{selection.key}</code>
             {!!selection.parents?.length && (
               <div className="ve-parents">
@@ -563,7 +575,7 @@ export function VisualEditorApp({ sites, initialSiteId, initialPath }: { sites: 
             {isGlobalKey(selection.key) && <p className="ve-hint">This is site-wide content — it changes on every page.</p>}
           </div>
         ) : (
-          <Outline entries={entries} content={content} onFocus={(key) => post({ source: 'cms-editor', type: 'focus', key })} />
+          <ContentTree entries={entries} content={content} names={site?.sectionNames} onFocus={(key) => post({ source: 'cms-editor', type: 'focus', key })} />
         )}
       </aside>
 
@@ -717,58 +729,6 @@ function RichEditor({ value, onChange }: { value: string; onChange: (html: strin
         />
       )}
       <div ref={ref} className="ve-rt" contentEditable suppressContentEditableWarning onInput={(e) => onChange(sanitizeHtml((e.target as HTMLDivElement).innerHTML))} />
-    </div>
-  )
-}
-
-function Outline({ entries, content, onFocus }: { entries: DiscoveredEntry[]; content: ContentMap; onFocus: (key: string) => void }) {
-  const [q, setQ] = useState('')
-  const preview = (v?: ContentValue) => {
-    if (!v) return ''
-    switch (v.type) {
-      case 'text':
-        return v.value
-      case 'richText':
-        return v.value.replace(/<[^>]+>/g, '')
-      case 'link':
-        return `${v.label ?? ''} → ${v.href}`
-      case 'image':
-        return v.alt || v.src.split('/').pop() || ''
-      case 'list':
-        return `${v.items.length} items`
-    }
-  }
-  const groups = new Map<string, DiscoveredEntry[]>()
-  for (const e of entries) {
-    const v = content[e.key] ?? e.value
-    if (q && !`${e.key} ${preview(v)}`.toLowerCase().includes(q.toLowerCase())) continue
-    const g = e.key.split('.').slice(0, 2).join(' › ')
-    groups.set(g, [...(groups.get(g) ?? []), e])
-  }
-  const edited = Object.keys(content).length
-  return (
-    <div className="ve-section">
-      <h3 className="ve-title">Page content</h3>
-      <p className="ve-hint">
-        Click anything on the page to edit it. {entries.length} editable elements · {edited} changed.
-      </p>
-      <input className="ve-search" placeholder="Search content…" value={q} onChange={(e) => setQ(e.target.value)} />
-      {entries.length === 0 && <p className="ve-hint">Waiting for the site… make sure it uses the CMS SDK and allows being framed.</p>}
-      {[...groups.entries()].map(([g, list]) => (
-        <div key={g} className="ve-group">
-          <div className="ve-group-title">{g}</div>
-          {list.map((e) => {
-            const v = content[e.key] ?? e.value
-            return (
-              <button key={e.key} className="ve-item" onClick={() => onFocus(e.key)}>
-                <span className={`ve-badge ve-badge--${e.type}`}>{e.type === 'richText' ? 'rich' : e.type}</span>
-                <span className="ve-item-text">{preview(v) || humanize(e.key)}</span>
-                {content[e.key] && <span className="ve-dot" title="Changed" />}
-              </button>
-            )
-          })}
-        </div>
-      ))}
     </div>
   )
 }
