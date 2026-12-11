@@ -9,7 +9,6 @@
   "scripts": {
     "dev": "turbo run dev",
     "dev:cms": "turbo run dev --filter=@cms/admin...",
-    "dev:site": "turbo run dev --filter=weplanet...",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "seed": "npm run seed -w @cms/admin",

@@ -4,11 +4,10 @@ A decoupled, reusable CMS with **Wix-style on-page editing**. Editors click any 
 
 - **Backend:** [Payload 3](https://payloadcms.com) (admin, auth, drafts/versions, media), Postgres or SQLite, local or S3 storage.
 - **Any frontend:** React/Next components (`@cms/react`) or one `<script>` tag plus `data-cms-*` attributes for plain HTML, WordPress themes, Astro, Vue and so on.
-- **Pilot site:** We Planet (`apps/weplanet`), built from Figma.
+- **Client sites live in their own repos** and install the SDK as versioned packages. The pilot, We Planet, is a separate Next.js repo.
 
 ```
 apps/cms          Payload CMS: admin + Visual Editor + delivery API        :3000
-apps/weplanet     Next.js pilot site using @cms/react                       :3001
 examples/html     Plain HTML page using the drop-in script                  :3002
 packages/protocol Shared types: content values, editor <-> site messages
 packages/core     Framework-agnostic SDK: client, DOM binder, edit overlay, cms.js bundle
@@ -21,10 +20,10 @@ packages/react    React bindings: <CmsProvider>, <Text>, <RichText>, <Img>, <Bg>
 npm install
 cp apps/cms/.env.example apps/cms/.env        # SQLite by default, no setup needed
 npm run seed                                   # admin@example.com / admin12345 + "weplanet" site
-npm run dev                                    # CMS :3000, We Planet :3001, HTML example :3002
+npm run dev                                    # builds the SDK, then CMS :3000 + HTML example :3002
 ```
 
-Open http://localhost:3000/admin, then **Visual Editor**.
+Open http://localhost:3000/admin, then **Visual Editor**. To edit We Planet, also run its repo (`npm run dev` there, :3001).
 
 For production, use Postgres and S3. Run `docker compose up -d` (Postgres on 5433, MinIO on 9000), then set
 `DATABASE_URL=postgres://cms:cms@localhost:5433/cms` and the `S3_*` variables in `apps/cms/.env`.
@@ -115,7 +114,7 @@ export function Hero() {
   )
 }
 ```
-For instant updates on publish, add a route that calls `revalidateTag` (see `apps/weplanet/src/app/api/cms-revalidate/route.ts`) and set it as the site's revalidate URL.
+For instant updates on publish, add a route that calls `revalidateTag` (the We Planet repo has one at `src/app/api/cms-revalidate/route.ts`) and set it as the site's revalidate URL.
 
 ### Any other stack (plain HTML, WordPress, Astro, Vue, PHP…)
 ```html
