@@ -35,6 +35,8 @@ const plugins: Plugin[] = []
 plugins.push(
   vercelBlobStorage({
     enabled: !!process.env.BLOB_READ_WRITE_TOKEN,
+    // keep the plugin's columns in the schema even when disabled, so migrations match prod
+    alwaysInsertFields: true,
     collections: { media: true },
     token: process.env.BLOB_READ_WRITE_TOKEN || '',
     // upload straight from the browser, so files above the 4.5 MB serverless body limit work
