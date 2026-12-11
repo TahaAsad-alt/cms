@@ -25,7 +25,7 @@ const dbUrl = process.env.DATABASE_URL || 'file:./cms.db'
 // Postgres (Neon on Vercel) uses versioned migrations in src/migrations, run by `payload migrate`
 // during the Vercel build. Local SQLite keeps auto-pushing the schema in dev.
 const db = dbUrl.startsWith('postgres')
-  ? postgresAdapter({ pool: { connectionString: dbUrl }, migrationDir: path.resolve(dirname, 'migrations') })
+  ? postgresAdapter({ pool: { connectionString: dbUrl }, migrationDir: path.resolve(dirname, 'migrations'), push: false })
   : sqliteAdapter({ client: { url: dbUrl }, migrationDir: path.resolve(dirname, 'migrations-sqlite') })
 
 const plugins: Plugin[] = []
