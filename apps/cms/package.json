@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "predev": "npm run build:sdk",
     "build:vercel": "npm run build:sdk && cross-env NODE_OPTIONS=--no-deprecation payload migrate && cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
-    "import:local": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/import-local.ts"
+    "import:local": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/import-local.ts",
+    "email:test": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/email-test.ts"
   },
   "dependencies": {
     "@cms/core": "^0.1.0",

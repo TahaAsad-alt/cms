@@ -26,6 +26,8 @@ export const Users: CollectionConfig = {
     maxLoginAttempts: 8,
     lockTime: 10 * 60 * 1000,
     forgotPassword: {
+      // the same link is the invite for new members, so give them a week to open it
+      expiration: 7 * 24 * 60 * 60 * 1000,
       generateEmailSubject: () => `Set your password for ${brand.name}`,
       generateEmailHTML: (args) => {
         const url = `${process.env.NEXT_PUBLIC_SERVER_URL || ''}/admin/reset/${args?.token}`
