@@ -9,7 +9,7 @@ import type { ContentMap, ContentValue, DiscoveredEntry, ImageValue } from '@cms
 import { useAuth, useField, useFormFields } from '@payloadcms/ui'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useT } from '../i18n/client'
-import { humanizeSeg } from '../views/VisualEditor/ContentTree'
+import { humanizeSeg } from '../lib/contentTree'
 import { imageFromMedia, MediaLibrary } from '../views/VisualEditor/MediaLibrary'
 import { RichEditor } from '../views/VisualEditor/RichEditor'
 import '../views/VisualEditor/styles.css'

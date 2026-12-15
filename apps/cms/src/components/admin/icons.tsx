@@ -199,6 +199,102 @@ export const icons = {
       <path d="M11 18h2" />
     </svg>
   ),
+  camera: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+      <circle cx="12" cy="13.5" r="3.5" />
+    </svg>
+  ),
+  trash: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+    </svg>
+  ),
+  eye: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  ),
+  history: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" />
+    </svg>
+  ),
+  more: ({ size }: P) => (
+    <svg {...base(size)}>
+      <circle cx="5" cy="12" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="19" cy="12" r="1" />
+    </svg>
+  ),
+  duplicate: ({ size }: P) => (
+    <svg {...base(size)}>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+    </svg>
+  ),
+  arrowUp: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </svg>
+  ),
+  arrowDown: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M12 5v14M6 13l6 6 6-6" />
+    </svg>
+  ),
+  refresh: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4" />
+    </svg>
+  ),
+  send: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z" />
+    </svg>
+  ),
+  edit: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
+    </svg>
+  ),
+  lock: ({ size }: P) => (
+    <svg {...base(size)}>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+  ),
+  moon: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+    </svg>
+  ),
+  download: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M12 4v12M7 11l5 5 5-5M5 20h14" />
+    </svg>
+  ),
+  offline: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M2 8.5a15 15 0 0 1 4-2.6M9.5 5.2A15 15 0 0 1 22 8.5M5 12a10 10 0 0 1 3.5-2.1M15 10a10 10 0 0 1 4 2M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18" />
+    </svg>
+  ),
+  sparkle: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
+    </svg>
+  ),
+  list: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+    </svg>
+  ),
+  text: ({ size }: P) => (
+    <svg {...base(size)}>
+      <path d="M5 6V4h14v2M12 4v16M9 20h6" />
+    </svg>
+  ),
 }
 
 export type IconName = keyof typeof icons

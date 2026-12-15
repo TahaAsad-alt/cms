@@ -27,6 +27,8 @@ export const Pages: CollectionConfig = {
   versions: { drafts: true, maxPerDoc: 50 },
   access: {
     read: bySiteField(),
+    // version history follows the same per-site rule (Payload's default is "any signed-in user")
+    readVersions: bySiteField('version.site'),
     create: bySiteField(),
     update: bySiteField(),
     delete: (args) => (isAdmin(args.req) ? true : isOwner(args.req) ? bySiteField()(args) : false),
