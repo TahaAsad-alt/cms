@@ -179,7 +179,23 @@ function Editor() {
       <main className="editor-body">
         {/* the preview stays loaded behind the other tabs: it tells us what can be edited */}
         <Preview ed={ed} site={site} path={path} visible={tab === 'preview'} />
-        {tab === 'content' && <ContentBrowser ed={ed} names={names} scope={scope} resolveUrl={resolveUrl} />}
+        {tab === 'content' && (
+          <ContentBrowser
+            ed={ed}
+            names={names}
+            scope={scope}
+            resolveUrl={resolveUrl}
+            pageLabel={scope === 'global' ? title : `${title} · ${path}`}
+            onShow={
+              scope === 'global'
+                ? undefined
+                : (key) => {
+                    setTab('preview')
+                    setTimeout(() => ed.post({ source: 'cms-editor', type: 'focus', key }), 150)
+                  }
+            }
+          />
+        )}
         {tab === 'history' && <History ed={ed} names={names} initialScope={scope === 'global' ? 'global' : 'page'} />}
       </main>
 

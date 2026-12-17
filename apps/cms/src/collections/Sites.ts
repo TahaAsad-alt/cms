@@ -51,11 +51,8 @@ export const Sites: CollectionConfig = {
       name: 'sectionNames',
       label: 'Section names',
       type: 'array',
-      admin: {
-        initCollapsed: true,
-        description:
-          'Optional friendly names for the visual editor\'s content tree. Key is a content key prefix, e.g. home.badideas or global.footer.',
-      },
+      // shown as the site's pages with their sections (same { key, name } rows underneath)
+      admin: { components: { Field: '/components/admin/SectionNames#SectionNames' } },
       fields: [
         {
           type: 'row',

@@ -236,6 +236,24 @@ const en = {
   'connect.copy': 'Copy',
   'connect.copied': 'Copied',
   'connect.saveFirst': 'Save the website first.',
+
+  // ---- websites (section names)
+  'names.title': 'Section names',
+  'names.hint': 'Give the parts of each page a name your team recognises. They appear in the page editor’s content list. Leave a box empty to keep the automatic name. Changes are saved when you save the website.',
+  'names.search': 'Search pages and sections…',
+  'names.clearSearch': 'Clear search',
+  'names.count': '{c} of {n} sections named',
+  'names.pageCount': '{c}/{n} named',
+  'names.loading': 'Loading the website’s pages…',
+  'names.empty': 'No pages found yet. Open the website once with “Edit on the page” and its pages and sections will appear here.',
+  'names.nameFor': 'Name for {s}',
+  'names.clear': 'Use the automatic name',
+  'names.other': 'Other names',
+  'names.otherHint': 'Names for content keys that are not on any page yet, e.g. home.hero or global.footer.',
+  'names.keyPh': 'Key, e.g. home.hero',
+  'names.namePh': 'Friendly name',
+  'names.add': 'Add',
+  'names.remove': 'Remove',
 } as const
 
 export type MessageKey = keyof typeof en
@@ -455,6 +473,24 @@ const es: Dict = {
   'connect.copy': 'Copiar',
   'connect.copied': 'Copiado',
   'connect.saveFirst': 'Guarda primero el sitio web.',
+
+  // ---- sitios web (nombres de secciones)
+  'names.title': 'Nombres de secciones',
+  'names.hint': 'Pon a cada parte de la página un nombre que tu equipo reconozca. Aparecen en la lista de contenido del editor. Deja la casilla vacía para usar el nombre automático. Los cambios se guardan al guardar el sitio web.',
+  'names.search': 'Buscar páginas y secciones…',
+  'names.clearSearch': 'Borrar búsqueda',
+  'names.count': '{c} de {n} secciones con nombre',
+  'names.pageCount': '{c}/{n} con nombre',
+  'names.loading': 'Cargando las páginas del sitio…',
+  'names.empty': 'Aún no hay páginas. Abre el sitio una vez con «Editar en la página» y sus páginas y secciones aparecerán aquí.',
+  'names.nameFor': 'Nombre para {s}',
+  'names.clear': 'Usar el nombre automático',
+  'names.other': 'Otros nombres',
+  'names.otherHint': 'Nombres para claves de contenido que aún no están en ninguna página, p. ej. home.hero o global.footer.',
+  'names.keyPh': 'Clave, p. ej. home.hero',
+  'names.namePh': 'Nombre',
+  'names.add': 'Añadir',
+  'names.remove': 'Quitar',
 }
 
 const nl: Dict = {
@@ -671,6 +707,24 @@ const nl: Dict = {
   'connect.copy': 'Kopiëren',
   'connect.copied': 'Gekopieerd',
   'connect.saveFirst': 'Sla de website eerst op.',
+
+  // ---- websites (sectienamen)
+  'names.title': 'Sectienamen',
+  'names.hint': 'Geef de onderdelen van elke pagina een naam die je team herkent. Ze verschijnen in de inhoudslijst van de editor. Laat een vak leeg voor de automatische naam. Wijzigingen worden opgeslagen als je de website opslaat.',
+  'names.search': 'Pagina’s en secties zoeken…',
+  'names.clearSearch': 'Zoekopdracht wissen',
+  'names.count': '{c} van {n} secties benoemd',
+  'names.pageCount': '{c}/{n} benoemd',
+  'names.loading': 'Pagina’s van de website laden…',
+  'names.empty': 'Nog geen pagina’s gevonden. Open de website één keer met “Op de pagina bewerken” en de pagina’s en secties verschijnen hier.',
+  'names.nameFor': 'Naam voor {s}',
+  'names.clear': 'Automatische naam gebruiken',
+  'names.other': 'Andere namen',
+  'names.otherHint': 'Namen voor inhoudssleutels die nog op geen enkele pagina staan, bijv. home.hero of global.footer.',
+  'names.keyPh': 'Sleutel, bijv. home.hero',
+  'names.namePh': 'Naam',
+  'names.add': 'Toevoegen',
+  'names.remove': 'Verwijderen',
 }
 
 export const messages: Record<Lang, Dict> = { en, es, nl }

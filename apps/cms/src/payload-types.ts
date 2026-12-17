@@ -170,9 +170,6 @@ export interface Site {
    * The address the editor opens, e.g. https://www.example.com
    */
   previewUrl: string;
-  /**
-   * Optional friendly names for the visual editor's content tree. Key is a content key prefix, e.g. home.badideas or global.footer.
-   */
   sectionNames?:
     | {
         key: string;

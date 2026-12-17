@@ -3,20 +3,56 @@ import { isGlobalKey, type ContentValue, type DiscoveredEntry } from '@cms/proto
 import React, { useMemo, useState } from 'react'
 import { buildTree, describeKey, humanizeSeg, itemTitle, leaves, previewValue, sortedChildren, type Names, type TreeNode } from '../../lib/contentTree'
 import { useApp } from '../AppProvider'
-import { Icon, SearchBox, Spinner } from '../ui'
+import { Icon, Segmented, SearchBox, Spinner } from '../ui'
 import { findNode, listOps } from './FieldEditors'
 import type { PageEditor } from './usePageEditor'
 
 const TYPE_ICON = { text: 'text', richText: 'text', image: 'image', link: 'link', list: 'list' } as const
+type View = 'map' | 'tree'
+const VIEW_KEY = 'cms-app:content-view'
+
+/** How much of each kind a part of the page holds: texts, photos, links, cards. */
+function kindsOf(n: TreeNode, content: PageEditor['content']) {
+  const k = { texts: 0, images: 0, links: 0, cards: 0 }
+  for (const e of leaves(n)) {
+    if (e.type === 'text' || e.type === 'richText') k.texts++
+    else if (e.type === 'image') k.images++
+    else if (e.type === 'link') k.links++
+    else if (e.type === 'list') k.cards += ((content[e.key] ?? e.value) as Extract<ContentValue, { type: 'list' }>).items.length
+  }
+  // fields inside cards are counted under the cards, not again as texts/photos
+  return k
+}
 
 /**
  * The page as a list you can drill into: Sections → groups → lists → items → fields.
  * Tapping a field opens its editor in a sheet. Works without the preview, so it is quick on phones.
  */
-export function ContentBrowser({ ed, names, scope, resolveUrl }: { ed: PageEditor; names?: Names; scope: 'all' | 'global'; resolveUrl: (u?: string) => string }) {
+export function ContentBrowser({
+  ed,
+  names,
+  scope,
+  resolveUrl,
+  pageLabel,
+  onShow,
+}: {
+  ed: PageEditor
+  names?: Names
+  scope: 'all' | 'global'
+  resolveUrl: (u?: string) => string
+  pageLabel?: string
+  onShow?: (key: string) => void
+}) {
   const { t } = useApp()
   const [stack, setStack] = useState<string[]>([])
   const [q, setQ] = useState('')
+  const [view, setViewState] = useState<View>(() => (typeof window !== 'undefined' && localStorage.getItem(VIEW_KEY) === 'tree' ? 'tree' : 'map'))
+  const setView = (v: View) => {
+    setViewState(v)
+    try {
+      localStorage.setItem(VIEW_KEY, v)
+    } catch {}
+  }
   const tree = useMemo(() => buildTree(ed.entries), [ed.entries])
   const lang = t.lang
   const at = stack.length ? findNode(tree, stack[stack.length - 1]) : tree
@@ -58,8 +94,50 @@ export function ContentBrowser({ ed, names, scope, resolveUrl }: { ed: PageEdito
     )
   }
 
-  // ---------- drill-down
+  // ---------- top level: the page as a map or a tree
   const depth = stack.length
+  const order = new Map(ed.entries.map((e, i) => [e.key, i]))
+  const firstKey = (n: TreeNode) => leaves(n).sort((a, b) => (order.get(a.key) ?? 0) - (order.get(b.key) ?? 0))[0]?.key
+
+  if (depth === 0) {
+    const sections = at ? sortedChildren(at, ed.content).filter(inScope) : []
+    return (
+      <div className="browser">
+        <SearchBox value={q} onChange={setQ} placeholder={t('ed.searchContent')} />
+        <Segmented
+          label={t('ed.viewLabel')}
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'map', label: t('ed.viewMap'), icon: 'pages' },
+            { value: 'tree', label: t('ed.viewTree'), icon: 'list' },
+          ]}
+        />
+        {view === 'map' ? (
+          <PageMap
+            sections={sections}
+            ed={ed}
+            pageLabel={pageLabel}
+            titleOf={(n) => titleOf(n, 0)}
+            resolveUrl={resolveUrl}
+            onOpen={(n) => setStack([n.id])}
+            onShow={onShow ? (n) => { const k = firstKey(n); if (k) onShow(k) } : undefined}
+          />
+        ) : (
+          <PageTree
+            sections={sections}
+            ed={ed}
+            pageLabel={pageLabel}
+            titleOf={titleOf}
+            onField={open}
+            onShow={onShow ? (n) => { const k = firstKey(n); if (k) onShow(k) } : undefined}
+          />
+        )}
+      </div>
+    )
+  }
+
+  // ---------- drill-down
   const kids = at ? sortedChildren(at, ed.content).filter((n) => depth > 0 || inScope(n)) : []
   const listEntry = at?.entry?.type === 'list' ? at.entry : undefined
   const listValue = listEntry ? ((ed.content[listEntry.key] ?? listEntry.value) as Extract<ContentValue, { type: 'list' }>) : undefined
@@ -169,5 +247,233 @@ function FieldRow({ e, v, changed, onOpen, where, resolveUrl }: { e: DiscoveredE
       {changed && <span className="dot" title={t('ed.changed')} />}
       <Icon name="chevronRight" size={16} />
     </button>
+  )
+}
+
+/** Small chips: how many texts, photos, links and cards a part holds. */
+function KindChips({ n, ed }: { n: TreeNode; ed: PageEditor }) {
+  const { t } = useApp()
+  const k = kindsOf(n, ed.content)
+  const chips: [number, 'text' | 'image' | 'link' | 'list', string][] = [
+    [k.texts, 'text', t('ed.kTexts')],
+    [k.images, 'image', t('ed.kImages')],
+    [k.links, 'link', t('ed.kLinks')],
+    [k.cards, 'list', t('ed.kCards')],
+  ]
+  return (
+    <span className="kind-chips">
+      {chips
+        .filter(([c]) => c > 0)
+        .map(([c, icon, label]) => (
+          <span key={icon} className="kind-chip" title={label} aria-label={`${c} ${label}`}>
+            <Icon name={icon} size={12} />
+            {c}
+          </span>
+        ))}
+    </span>
+  )
+}
+
+/** The page drawn top to bottom: numbered sections on a line, like a site map. */
+function PageMap({
+  sections,
+  ed,
+  pageLabel,
+  titleOf,
+  resolveUrl,
+  onOpen,
+  onShow,
+}: {
+  sections: TreeNode[]
+  ed: PageEditor
+  pageLabel?: string
+  titleOf: (n: TreeNode) => string
+  resolveUrl: (u?: string) => string
+  onOpen: (n: TreeNode) => void
+  onShow?: (n: TreeNode) => void
+}) {
+  const { t } = useApp()
+  return (
+    <div className="pmap">
+      <div className="pmap-head">
+        <span className="pmap-dots" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+        <b>{pageLabel}</b>
+        <small>{t('ed.sectionsCount', { n: sections.length })}</small>
+      </div>
+      <p className="pmap-hint">{t('ed.mapHint')}</p>
+      <div className="pmap-edge">{t('ed.topOfPage')}</div>
+      <ol className="pmap-list">
+        {sections.map((n, i) => {
+          const num = sections.slice(0, i + 1).filter((x) => !isGlobalKey(x.id + '.')).length
+          const all = leaves(n)
+          const changed = all.some((x) => ed.content[x.key])
+          const global = isGlobalKey(n.id + '.')
+          const thumb = all.find((x) => x.type === 'image')
+          const thumbV = thumb ? ((ed.content[thumb.key] ?? thumb.value) as Extract<ContentValue, { type: 'image' }>) : undefined
+          return (
+            <li key={n.id} className={`pmap-item${global ? ' pmap-item--global' : ''}`}>
+              <span className="pmap-num" aria-hidden>
+                {global ? <Icon name="globe" size={14} /> : num}
+              </span>
+              <div className="pmap-card">
+                <button className="pmap-open" onClick={() => onOpen(n)}>
+                  <span className="section-thumb">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {thumbV?.src ? <img src={resolveUrl(thumbV.src)} alt="" loading="lazy" onError={(ev) => ((ev.currentTarget as HTMLImageElement).style.visibility = 'hidden')} /> : <Icon name={global ? 'globe' : 'pages'} size={20} />}
+                  </span>
+                  <span className="row-main">
+                    <b>{titleOf(n)}</b>
+                    <small>{global && <span className="tag">{t('ed.siteWide')}</span>}</small>
+                    <KindChips n={n} ed={ed} />
+                  </span>
+                  {changed && <span className="dot" title={t('ed.changed')} />}
+                  <Icon name="chevronRight" size={16} />
+                </button>
+                {onShow && (
+                  <button className="icon-btn pmap-eye" onClick={() => onShow(n)} aria-label={t('f.showOnPage')} title={t('f.showOnPage')}>
+                    <Icon name="eye" size={18} />
+                  </button>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+      <div className="pmap-edge">{t('ed.bottomOfPage')}</div>
+    </div>
+  )
+}
+
+/** Everything on the page as an outline that opens and closes: Page › sections › groups › cards › items. */
+function PageTree({
+  sections,
+  ed,
+  pageLabel,
+  titleOf,
+  onField,
+  onShow,
+}: {
+  sections: TreeNode[]
+  ed: PageEditor
+  pageLabel?: string
+  titleOf: (n: TreeNode, depth: number) => string
+  onField: (e: DiscoveredEntry) => void
+  onShow?: (n: TreeNode) => void
+}) {
+  const { t } = useApp()
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set())
+  const toggle = (id: string) =>
+    setOpenIds((s) => {
+      const next = new Set(s)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  const allIds = () => {
+    const ids: string[] = []
+    const walk = (n: TreeNode) => {
+      if (n.children.size) {
+        ids.push(n.id)
+        n.children.forEach(walk)
+      }
+    }
+    sections.forEach(walk)
+    return ids
+  }
+
+  const renderNode = (n: TreeNode, depth: number, index: number, parentList?: Extract<ContentValue, { type: 'list' }>): React.ReactNode => {
+    const isLeaf = !n.children.size && n.entry
+    if (isLeaf && n.entry) {
+      const e = n.entry
+      const v = ed.content[e.key] ?? e.value
+      return (
+        <li key={n.id}>
+          <button className="ptree-row ptree-leaf" onClick={() => onField(e)}>
+            <span className="ptree-caret" aria-hidden />
+            <span className={`ptree-icon ptree-icon--${e.type}`}>
+              <Icon name={TYPE_ICON[e.type]} size={14} />
+            </span>
+            <span className="ptree-name">{e.label ?? humanizeSeg(e.key.split('.').pop() ?? '', t.lang)}</span>
+            <span className="ptree-value">{previewValue(v) || '—'}</span>
+            {ed.content[e.key] && <span className="dot" title={t('ed.changed')} />}
+          </button>
+        </li>
+      )
+    }
+    const isOpen = openIds.has(n.id)
+    const isList = n.entry?.type === 'list'
+    const lv = isList ? ((ed.content[n.entry!.key] ?? n.entry!.value) as Extract<ContentValue, { type: 'list' }>) : undefined
+    const changed = leaves(n).some((x) => ed.content[x.key])
+    const global = depth === 0 && isGlobalKey(n.id + '.')
+    const itemNo = n.isItem && parentList ? parentList.items.findIndex((x) => x.id === n.seg) + 1 : 0
+    const kids = sortedChildren(n, ed.content)
+    return (
+      <li key={n.id}>
+        <div className={`ptree-row${depth === 0 ? ' ptree-section' : ''}`}>
+          <button className="ptree-toggle" onClick={() => toggle(n.id)} aria-expanded={isOpen}>
+            <span className={`ptree-caret${isOpen ? ' open' : ''}`} aria-hidden>
+              <Icon name="chevronRight" size={14} />
+            </span>
+            {depth === 0 ? (
+              <span className={`ptree-badge${global ? ' ptree-badge--global' : ''}`} title={global ? t('ed.siteWide') : undefined}>{global ? <Icon name="globe" size={12} /> : sections.slice(0, index + 1).filter((x) => !isGlobalKey(x.id + '.')).length}</span>
+            ) : itemNo ? (
+              <span className="item-num">{itemNo}</span>
+            ) : (
+              <span className="ptree-icon">
+                <Icon name={isList ? 'list' : 'pages'} size={14} />
+              </span>
+            )}
+            <span className="ptree-name">{titleOf(n, depth)}</span>
+            {lv ? <span className="ptree-count">{lv.items.length === 1 ? t('ed.item') : t('ed.items', { n: lv.items.length })}</span> : depth === 0 ? <KindChips n={n} ed={ed} /> : null}
+            {changed && <span className="dot" title={t('ed.changed')} />}
+          </button>
+          {isList && n.entry && (
+            <button className="btn btn--small ptree-act" onClick={() => onField(n.entry!)}>
+              <Icon name="edit" size={14} /> {t('ed.editList')}
+            </button>
+          )}
+          {depth === 0 && onShow && (
+            <button className="icon-btn ptree-act" onClick={() => onShow(n)} aria-label={t('f.showOnPage')} title={t('f.showOnPage')}>
+              <Icon name="eye" size={16} />
+            </button>
+          )}
+        </div>
+        {isOpen && <ul className="ptree-children">{kids.map((c, i) => renderNode(c, depth + 1, i, lv))}</ul>}
+      </li>
+    )
+  }
+
+  return (
+    <div className="ptree">
+      <div className="ptree-bar">
+        <p className="pmap-hint">{t('ed.treeHint')}</p>
+        <button className="btn btn--small" onClick={() => setOpenIds(new Set(allIds()))}>
+          {t('ed.expandAll')}
+        </button>
+        <button className="btn btn--small" onClick={() => setOpenIds(new Set())}>
+          {t('ed.collapseAll')}
+        </button>
+      </div>
+      <div className="ptree-box">
+        <div className="ptree-root">
+          <Icon name="home" size={16} />
+          <b>{pageLabel}</b>
+          <small>{t('ed.sectionsCount', { n: sections.length })}</small>
+        </div>
+        <ul className="ptree-children ptree-top">{sections.map((n, i) => renderNode(n, 0, i))}</ul>
+      </div>
+      {sections.some((n) => isGlobalKey(n.id + '.')) && (
+        <p className="ptree-legend">
+          <span className="ptree-badge ptree-badge--global">
+            <Icon name="globe" size={12} />
+          </span>
+          {t('ed.siteWide')}
+        </p>
+      )}
+    </div>
   )
 }

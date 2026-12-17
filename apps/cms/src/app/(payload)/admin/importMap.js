@@ -2,6 +2,7 @@ import { OpenInVisualEditor as OpenInVisualEditor_6fb3144125cb64b63aea1b77528898
 import { EditVisuallyCell as EditVisuallyCell_d6a76ca7aab44e3f092566e85aa91eb7 } from '../../../components/admin/EditVisuallyCell'
 import { ContentFields as ContentFields_044f39cd5b436309b7c198fbb4edd6fe } from '../../../components/ContentFields'
 import { ConnectSite as ConnectSite_d2d7070d9dfdf8440239dacf955a4879 } from '../../../components/admin/ConnectSite'
+import { SectionNames as SectionNames_f9d4a1aafe8676ea4ca4753914fc3985 } from '../../../components/admin/SectionNames'
 import { ResendInvite as ResendInvite_b2dbeb35ec324794b6548b62d8c77bbb } from '../../../components/admin/InviteMember'
 import { InviteMember as InviteMember_b2dbeb35ec324794b6548b62d8c77bbb } from '../../../components/admin/InviteMember'
 import { CmsNav as CmsNav_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
@@ -18,6 +19,7 @@ export const importMap = {
   "/components/admin/EditVisuallyCell#EditVisuallyCell": EditVisuallyCell_d6a76ca7aab44e3f092566e85aa91eb7,
   "/components/ContentFields#ContentFields": ContentFields_044f39cd5b436309b7c198fbb4edd6fe,
   "/components/admin/ConnectSite#ConnectSite": ConnectSite_d2d7070d9dfdf8440239dacf955a4879,
+  "/components/admin/SectionNames#SectionNames": SectionNames_f9d4a1aafe8676ea4ca4753914fc3985,
   "/components/admin/InviteMember#ResendInvite": ResendInvite_b2dbeb35ec324794b6548b62d8c77bbb,
   "/components/admin/InviteMember#InviteMember": InviteMember_b2dbeb35ec324794b6548b62d8c77bbb,
   "/components/admin/Nav#CmsNav": CmsNav_965175d01b56876a09418037afb35340,
